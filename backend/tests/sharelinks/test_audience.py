@@ -253,7 +253,9 @@ class TestShareLinkAudienceAllowlist:
             {"email": "bob@other.com"},
             format="json",
         )
-        assert denied.status_code == status.HTTP_403_FORBIDDEN
+        # Same answer as an allowed address (no allow-list oracle), but nothing happens.
+        assert denied.status_code == status.HTTP_200_OK
+        assert denied.data["verification_required"] is True
         assert Viewer.objects.filter(email="bob@other.com").exists() is False
         assert EmailVerificationToken.objects.filter(share_link=link).exists() is False
         mock_send_mail.assert_not_called()

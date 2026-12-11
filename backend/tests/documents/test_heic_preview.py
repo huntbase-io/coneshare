@@ -409,7 +409,7 @@ class TestHeicShareLinkView:
         response = client.get(f"/api/v1/links/{link.slug}/page/1/")
         assert response.status_code == 302
         assert response.url == "http://fileserver/docs/photo_page_1.jpg"
-        mock_fileserver.generate_download_url.assert_called_with("docs/photo_page_1.jpg", is_internal=False)
+        mock_fileserver.generate_download_url.assert_called_with("docs/photo_page_1.jpg", is_internal=False, expiry_seconds=60)
 
     @patch('sharelinks.views.requests.get')
     @patch('sharelinks.views.fileserver_client.generate_download_url')

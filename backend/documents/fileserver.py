@@ -53,11 +53,16 @@ class FileServerClient:
         assert isinstance(site_domain, str) and site_domain, "SITE_DOMAIN setting must be a non-empty string"
         return urljoin(site_domain, relative_url)
 
-    def generate_download_url(self, storage_key: str, is_internal: bool = True, filename: str | None = None) -> str:
-        """Requests a temporary URL for downloading a file."""
+    def generate_download_url(
+        self, storage_key: str, is_internal: bool = True, filename: str | None = None,
+        expiry_seconds: int | None = None,
+    ) -> str:
+        """Requests a temporary URL for downloading a file (default lifetime 1 hour)."""
         data: dict[str, Any] = {'storage_key': storage_key}
         if filename:
             data['filename'] = filename
+        if expiry_seconds and expiry_seconds > 0:
+            data['expiry_seconds'] = expiry_seconds
         response_data = self._post('/internal/v1/generate-download-url', data)
         relative_url = str(response_data.get('url') or '')
         if is_internal:

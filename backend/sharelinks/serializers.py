@@ -451,6 +451,14 @@ class LinkClickRecordSerializer(serializers.ModelSerializer):
         return data
 
 
+SAFE_NEW_LINK_DEFAULTS = {
+    'requires_email': True,
+    'requires_email_verification': True,
+    'allow_download': False,
+    'enable_qna': False,
+}
+
+
 class ShareLinkSerializer(serializers.ModelSerializer):
     dataroom = serializers.PrimaryKeyRelatedField(
         queryset=Dataroom.objects.all(), required=False, allow_null=True
@@ -704,6 +712,13 @@ class ShareLinkSerializer(serializers.ModelSerializer):
             validated_data['name'] = _get_unique_share_link_name(document, original_name)
         elif dataroom:
             validated_data['name'] = _get_unique_dataroom_share_link_name(dataroom, original_name)
+
+        # Safe defaults for fields the caller did not send (UI, API and MCP):
+        # verified email required, no download, no Q&A.
+        for field, default in SAFE_NEW_LINK_DEFAULTS.items():
+            validated_data.setdefault(field, default)
+        if not validated_data['requires_email'] and 'requires_email_verification' not in self.initial_data:
+            validated_data['requires_email_verification'] = False
 
         # The post_save signal will now handle creating settings for dataroom links.
         share_link = super().create(validated_data)

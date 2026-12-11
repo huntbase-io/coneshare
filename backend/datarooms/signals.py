@@ -22,6 +22,15 @@ def _create_settings_from_parent_folder(dataroom, parent_folder, **target_kwargs
             for s in ShareLinkDataroomSetting.objects.filter(dataroom_folder=parent_folder)
         }
 
+    # Links that hide at least one item in this room are "restricted": content
+    # with no parent setting to inherit from (e.g. added at the room root) stays
+    # hidden on them until someone shows it. Unrestricted links see it as before.
+    restricted_link_ids = set(
+        ShareLinkDataroomSetting.objects.filter(
+            share_link__dataroom=dataroom, is_visible=False,
+        ).values_list('share_link_id', flat=True)
+    )
+
     for link in dataroom.share_links.all():
         parent_setting = parent_settings.get(link.id)
         defaults = (
@@ -32,7 +41,7 @@ def _create_settings_from_parent_folder(dataroom, parent_folder, **target_kwargs
             }
             if parent_setting is not None
             else {
-                'is_visible': True,
+                'is_visible': link.id not in restricted_link_ids,
                 'allow_download': link.allow_download,
                 'enable_watermark': link.enable_watermark,
             }

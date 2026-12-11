@@ -4,7 +4,7 @@ import math
 import os
 import secrets
 import tempfile
-from datetime import timedelta
+from datetime import timedelta, timezone as dt_timezone
 from io import BytesIO
 from pathlib import Path
 from urllib.parse import quote, urljoin
@@ -66,6 +66,7 @@ from .serializers import (DataroomVisitSerializer, PageViewRecordSerializer,
 from .services import (
     can_user_edit_share_link,
     can_user_manage_share_link,
+    duplicate_share_link,
     get_accessible_share_links_q,
     get_pages_map_for_sessions,
     resolve_notification_recipient,
@@ -80,6 +81,7 @@ DATAROOM_VIEWDATA_MAX_LIMIT = 200
 
 DEFAULT_WATERMARK_TEMPLATE = "CONFIDENTIAL - {{email}}"
 UNAUTHORIZED_EMAIL_MESSAGE = "This email address is not authorized to access this link."
+VERIFICATION_SENT_MESSAGE = "Verification link sent. Please check your email to continue."
 
 
 def _is_email_in_link_audience(link: ShareLink, email: str) -> bool:
@@ -785,6 +787,20 @@ def _get_authorized_qna_view_session(request, link: ShareLink, view_session_id: 
     return view_session
 
 
+def _get_viewer_own_threads_filter(view_session: ViewSession):
+    """
+    Q&A threads a viewer may see: only their own. With a verified/entered email
+    that is every thread started under that address on this link; anonymous
+    viewers only see threads from their own view session.
+    """
+    email = (view_session.viewer_email or '').strip()
+    own = Q(created_by_view_session=view_session)
+    if email:
+        own |= Q(created_by_view_session__viewer_email__iexact=email)
+        own |= Q(created_by_viewer__email__iexact=email)
+    return own
+
+
 def _get_thread_context_filter(link: ShareLink, context: dict):
     if link.document_id:
         return Q(document=link.document)
@@ -919,6 +935,21 @@ class ShareLinkViewSet(viewsets.ModelViewSet):
 
         serializer = serializer_class(view_queryset, many=True, context=serializer_context)
         return Response(serializer.data)
+
+    @extend_schema(request=None, responses={201: ShareLinkSerializer, 403: dict, 404: dict})
+    @action(detail=True, methods=['post'], url_path='duplicate')
+    def duplicate(self, request, pk=None):
+        """
+        Creates a copy of this link with a new URL: same protection settings,
+        allow-list and per-item room visibility/download/watermark map.
+        Optional body: {"name": "..."}.
+        """
+        source = self.get_object()
+        if not can_user_manage_share_link(request.user, source):
+            raise PermissionDenied("You do not have permission to duplicate this share link.")
+        new_link = duplicate_share_link(source, request.user, name=request.data.get('name'))
+        serializer = self.get_serializer(new_link)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=['post'], url_path='preview')
     def create_preview_session(self, request, pk=None):
@@ -1281,7 +1312,12 @@ class ShareLinkViewDataView(APIView):
             effective_watermark_text = get_effective_watermark_text(link)
             is_watermarked = bool(enable_watermark)
             if allow_download:
-                if is_watermarked:
+                if not is_watermarked and document.type == 'image' and pages_data:
+                    # For images, the download URL is the same as the single page's URL.
+                    download_url = pages_data[0]['url']
+                elif is_watermarked or (primary_version and primary_version.original_storage_key):
+                    # Always the session-checked endpoint: it re-checks the link and
+                    # issues a short-lived file URL at click time.
                     base_url = f"/api/v1/links/{link.slug}/download-file/"
                     if link.dataroom:
                         download_url = urljoin(
@@ -1290,17 +1326,6 @@ class ShareLinkViewDataView(APIView):
                         )
                     else:
                         download_url = urljoin(settings.SITE_DOMAIN, base_url)
-                elif document.type == 'image' and pages_data:
-                    # For images, the download URL is the same as the single page's URL.
-                    download_url = pages_data[0]['url']
-                elif primary_version and primary_version.original_storage_key:
-                    try:
-                        download_url = fileserver_client.generate_download_url(
-                            primary_version.original_storage_key, is_internal=False, filename=primary_version.get_filename()
-                        )
-                    except APIException:
-                        # If file server is down, we can't generate a download URL.
-                        download_url = None
 
             # Generate a signed PDF URL for PDF.js/client-side preview.
             pdf_preview_url = None
@@ -1326,21 +1351,16 @@ class ShareLinkViewDataView(APIView):
                     logger.warning(f"Failed to generate client video URL for version {primary_version.id}: {e}")
                     video_preview_url = None
 
+            # Spreadsheet data and Markdown source go through the session-checked
+            # content endpoint, never a bearer file-server URL (no-download links).
+            content_dataroom_document_id = dataroom_setting.dataroom_document_id if dataroom_setting else None
             spreadsheet_preview_url = None
             if preview_mode == 'spreadsheet' and render_status == 'ready':
-                if hasattr(renderer, 'get_spreadsheet_preview_url'):
-                    spreadsheet_preview_url = renderer.get_spreadsheet_preview_url(primary_version)
+                spreadsheet_preview_url = _share_link_content_url(link, content_dataroom_document_id)
 
             markdown_preview_url = None
             if preview_mode == 'markdown':
-                try:
-                    source_key = primary_version.original_storage_key or primary_version.storage_key
-                    markdown_preview_url = fileserver_client.generate_preview_url(
-                        source_key, is_internal=False
-                    )
-                except APIException as e:
-                    logger.warning(f"Failed to generate client Markdown URL for version {primary_version.id}: {e}")
-                    markdown_preview_url = None
+                markdown_preview_url = _share_link_content_url(link, content_dataroom_document_id)
 
             # Resolve watermark template tokens for the frontend CSS overlay.
             # The raw template (e.g. "{{ip-address}} {{email}}") is resolved here so
@@ -1630,6 +1650,10 @@ class PerSlugScopedRateThrottle(ScopedRateThrottle):
     IP address and the share link's slug. This prevents a single IP from being
     blocked across all links if it targets just one.
     """
+    def get_ident(self, request):
+        # Same client-IP resolution as view sessions and watermarks (TRUSTED_PROXIES only).
+        return get_client_ip(request) or request.META.get('REMOTE_ADDR') or 'unknown'
+
     def get_cache_key(self, request, view):
         # The 'slug' is retrieved from the URL kwargs.
         slug = view.kwargs.get('slug')
@@ -1678,7 +1702,7 @@ class ShareLinkQnAThreadListCreateView(APIView):
         # Q&A endpoints consistently return {"detail": ...} payloads.
         try:
             link = _get_active_share_link(slug)
-            _get_authorized_qna_view_session(request, link, request.query_params.get('view_session_id'))
+            view_session = _get_authorized_qna_view_session(request, link, request.query_params.get('view_session_id'))
             context = self._get_context_from_request(link, request)
         except NotFound as e:
             return Response({"message": e.detail}, status=status.HTTP_404_NOT_FOUND)
@@ -1692,6 +1716,7 @@ class ShareLinkQnAThreadListCreateView(APIView):
         queryset = (
             QnAThread.objects.filter(share_link=link)
             .filter(_get_thread_context_filter(link, context))
+            .filter(_get_viewer_own_threads_filter(view_session))
             .select_related(
                 'share_link', 'dataroom', 'document', 'dataroom_document__document',
                 'dataroom_folder', 'created_by_user', 'created_by_viewer',
@@ -1791,7 +1816,7 @@ class ShareLinkQnASummaryView(APIView):
         # Q&A endpoints consistently return {"detail": ...} payloads.
         try:
             link = _get_active_share_link(slug)
-            _get_authorized_qna_view_session(request, link, request.query_params.get('view_session_id'))
+            view_session = _get_authorized_qna_view_session(request, link, request.query_params.get('view_session_id'))
             context = _resolve_qna_context_for_link(
                 link,
                 dataroom_document_id=request.query_params.get('dataroom_document_id'),
@@ -1809,6 +1834,7 @@ class ShareLinkQnASummaryView(APIView):
         summary = (
             QnAThread.objects.filter(share_link=link)
             .filter(_get_thread_context_filter(link, context))
+            .filter(_get_viewer_own_threads_filter(view_session))
             .aggregate(
                 thread_count=Count('id', distinct=True),
                 open_thread_count=Count('id', filter=Q(status=QnAThread.STATUS_OPEN), distinct=True),
@@ -1827,6 +1853,7 @@ class ShareLinkQnAMessageListCreateView(APIView):
         view_session = _get_authorized_qna_view_session(request, link, view_session_id)
         thread = (
             QnAThread.objects.filter(id=thread_id, share_link=link)
+            .filter(_get_viewer_own_threads_filter(view_session))
             .select_related(
                 'share_link', 'dataroom', 'document', 'dataroom_document__document',
                 'dataroom_document__folder', 'dataroom_folder',
@@ -2306,6 +2333,13 @@ class ShareLinkRequestAccessView(APIView):
         email = serializer.validated_data['email'].strip().lower()
 
         if not _is_email_in_link_audience(link, email):
+            if link.requires_email_verification and getattr(settings, 'SHARE_LINK_UNIFORM_ACCESS_RESPONSE', True):
+                # Same answer as for an allowed address (no email is sent), so the
+                # allow-list cannot be probed through this endpoint.
+                return Response(
+                    {"message": VERIFICATION_SENT_MESSAGE, "verification_required": True},
+                    status=status.HTTP_200_OK,
+                )
             return Response(
                 {"message": UNAUTHORIZED_EMAIL_MESSAGE},
                 status=status.HTTP_403_FORBIDDEN,
@@ -2394,7 +2428,7 @@ class ShareLinkRequestAccessView(APIView):
                 )
 
             return Response(
-                {"message": "Verification link sent. Please check your email to continue.", "verification_required": True},
+                {"message": VERIFICATION_SENT_MESSAGE, "verification_required": True},
                 status=status.HTTP_200_OK
             )
 
@@ -2508,13 +2542,18 @@ def _calculate_watermark_grid_params(page_width, page_height, rotated_tile_width
     }
 
 
-def _render_watermark_text(template_string: str, request, viewer_email: str = '') -> str:
-    """Renders a watermark template string with dynamic variables."""
+def _render_watermark_text(template_string: str, request, viewer_email: str = '', now=None) -> str:
+    """
+    Renders a watermark template string with dynamic variables:
+    {{email}}, {{ip-address}}, {{date}} (UTC, YYYY-MM-DD) and {{time}} (UTC, HH:MM).
+    """
     ip_address = get_client_ip(request) or 'N/A'
     email = viewer_email or 'N/A'
-    # Add more variables here in the future if needed
+    now_utc = (now or timezone.now()).astimezone(dt_timezone.utc)
     rendered_text = template_string.replace('{{ip-address}}', ip_address)
     rendered_text = rendered_text.replace('{{email}}', email)
+    rendered_text = rendered_text.replace('{{date}}', now_utc.strftime('%Y-%m-%d'))
+    rendered_text = rendered_text.replace('{{time}}', now_utc.strftime('%H:%M') + ' UTC')
     return rendered_text
 
 
@@ -2581,7 +2620,9 @@ class ShareLinkPageView(APIView):
             return Response({"message": "Page not found."}, status=status.HTTP_404_NOT_FOUND)
 
         try:
-            download_url = fileserver_client.generate_download_url(source_image_key, is_internal=False)
+            download_url = fileserver_client.generate_download_url(
+                source_image_key, is_internal=False, expiry_seconds=_share_link_file_url_ttl()
+            )
             return HttpResponseRedirect(download_url)
         except APIException as e:
             logger.error(f"Failed to get download URL from file server for {source_image_key}: {e}")
@@ -2589,6 +2630,99 @@ class ShareLinkPageView(APIView):
                 {"detail": "Could not retrieve file. Please try again later."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
+
+
+def _share_link_file_url_ttl() -> int:
+    """Lifetime of file-server URLs issued after a share-link session check."""
+    return max(1, int(getattr(settings, 'SHARE_LINK_FILE_URL_TTL_SECONDS', 60) or 60))
+
+
+def _share_link_content_url(link: ShareLink, dataroom_document_id=None) -> str:
+    url = f"/api/v1/links/{link.slug}/content/"
+    if link.dataroom_id and dataroom_document_id:
+        url += f"?dataroom_document_id={dataroom_document_id}"
+    return urljoin(settings.SITE_DOMAIN, url)
+
+
+@extend_schema(tags=['sharelinks'])
+class ShareLinkContentView(APIView):
+    """
+    Serves spreadsheet preview data (JSON) and Markdown source to a viewer.
+
+    Replaces the bearer file-server URLs previously returned by view-data for
+    these types: every request is checked against the viewer's link session
+    (link active, gates passed, allow-list re-checked, item visible), and the
+    response is not cacheable. No file-server URL reaches the browser.
+    """
+    permission_classes = [permissions.AllowAny]
+
+    CONTENT_TYPES = {
+        'spreadsheet': 'application/json',
+        'markdown': 'text/markdown; charset=utf-8',
+    }
+
+    @extend_schema(responses={200: None, 400: dict, 401: dict, 403: dict, 404: dict, 410: dict, 503: dict})
+    def get(self, request, slug, *args, **kwargs):
+        try:
+            link = _get_active_share_link(slug)
+        except NotFound as e:
+            return Response({"message": e.detail}, status=status.HTTP_404_NOT_FOUND)
+        except LinkExpired as e:
+            return Response({"message": e.detail}, status=status.HTTP_410_GONE)
+
+        auth_error, _ = _verify_share_link_session_authorization(link, request, nda_status_code=status.HTTP_403_FORBIDDEN)
+        if auth_error:
+            return auth_error
+
+        if link.dataroom:
+            dataroom_document_id = request.query_params.get('dataroom_document_id')
+            if not dataroom_document_id:
+                return Response({"message": "dataroom_document_id is required."}, status=status.HTTP_400_BAD_REQUEST)
+            try:
+                setting = _resolve_dataroom_document_setting(link, dataroom_document_id, visible_only=True)
+            except serializers.ValidationError as e:
+                return Response(e.detail, status=status.HTTP_400_BAD_REQUEST)
+            except ShareLinkDataroomSetting.DoesNotExist:
+                return Response({"message": "You do not have permission to view this document."}, status=status.HTTP_403_FORBIDDEN)
+            document = setting.dataroom_document.document
+        elif link.document:
+            document = link.document
+        else:
+            return Response({"message": "Invalid link target."}, status=status.HTTP_400_BAD_REQUEST)
+
+        primary_version = document.versions.filter(is_primary=True).first()
+        if not primary_version:
+            return Response({"message": "Document version not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        preview_mode = get_renderer(primary_version).get_preview_mode(primary_version)
+        if preview_mode == 'spreadsheet':
+            storage_key = primary_version.storage_key
+        elif preview_mode == 'markdown':
+            storage_key = primary_version.original_storage_key or primary_version.storage_key
+        else:
+            return Response({"message": "This document has no inline content."}, status=status.HTTP_404_NOT_FOUND)
+        if not storage_key:
+            return Response({"message": "Content not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        try:
+            internal_url = fileserver_client.generate_download_url(storage_key, is_internal=True)
+            upstream = requests.get(internal_url, stream=True, timeout=(5, 60))
+            upstream.raise_for_status()
+        except (APIException, requests.RequestException) as e:
+            logger.error("Failed to fetch share-link content for version %s: %s", primary_version.id, type(e).__name__)
+            return Response(
+                {"detail": "Could not retrieve file. Please try again later."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        response = StreamingHttpResponse(
+            upstream.iter_content(chunk_size=64 * 1024),
+            content_type=self.CONTENT_TYPES[preview_mode],
+        )
+        response['Cache-Control'] = 'private, no-store, max-age=0'
+        response['Content-Disposition'] = 'inline'
+        response['X-Content-Type-Options'] = 'nosniff'
+        return response
 
 
 @extend_schema(tags=['sharelinks'])
@@ -2662,7 +2796,10 @@ class WatermarkedPageRenderView(APIView):
 
         # Generate an ETag based on factors that would change the output image.
         ip_address = get_client_ip(request) or ''
-        etag_source = f"{source_image_key}-{link.updated_at.isoformat()}-{effective_watermark_text}-{ip_address}-{viewer_email}"
+        etag_source = (
+            f"{source_image_key}-{link.updated_at.isoformat()}-{effective_watermark_text}-{ip_address}-{viewer_email}"
+            f"-{_render_watermark_text(effective_watermark_text, request, viewer_email=viewer_email)}"
+        )
         etag = hashlib.md5(etag_source.encode()).hexdigest()
 
         # Check against the If-None-Match header from the client.
@@ -2692,7 +2829,7 @@ class WatermarkedPageRenderView(APIView):
 
             # Set caching headers with the new ETag
             response['ETag'] = quote_etag(etag)
-            response['Cache-Control'] = 'public, max-age=60, must-revalidate'
+            response['Cache-Control'] = 'private, max-age=60, must-revalidate'
 
             return response
 
@@ -3226,7 +3363,8 @@ class ShareLinkFileDownloadView(APIView):
             
             try:
                 download_url = fileserver_client.generate_download_url(
-                    primary_version.original_storage_key, is_internal=False, filename=primary_version.get_filename()
+                    primary_version.original_storage_key, is_internal=False, filename=primary_version.get_filename(),
+                    expiry_seconds=_share_link_file_url_ttl(),
                 )
                 return HttpResponseRedirect(download_url)
             except APIException as e:
