@@ -107,7 +107,8 @@ export function AdminBrandingPage() {
   };
 
   const validateFile = (file) => {
-    const validTypes = ['image/jpeg', 'image/png', 'image/svg+xml'];
+    // The server accepts PNG, JPEG and WebP only (no SVG: it can carry script).
+    const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
     if (!validTypes.includes(file.type)) {
       toast.error(t('admin.invalidFileType'));
       return false;
@@ -358,7 +359,7 @@ export function AdminBrandingPage() {
                     type="file"
                     ref={fileInputRef}
                     onChange={handleFileChange}
-                    accept="image/png, image/jpeg, image/svg+xml"
+                    accept="image/png, image/jpeg, image/webp"
                     className="hidden"
                   />
                 </div>

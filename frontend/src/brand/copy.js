@@ -79,6 +79,9 @@ const en = {
     downloadFolderFailed: "Couldn't download the folder. Try again.",
     downloadArchiveFailed: "Couldn't download the data room. Try again.",
   },
+  admin: {
+    uploadLimits: 'PNG, JPG or WebP, up to 2 MB. Wide logos are shown at full width.',
+  },
 };
 
 i18n.addResourceBundle('en', 'translation', en, true, true);
