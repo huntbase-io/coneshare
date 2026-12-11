@@ -17,6 +17,7 @@ const lazyNamed = (importer, name) =>
 
 // Public / auth routes
 const LoginPage = lazyPage(() => import('./pages/LoginPage'));
+const SsoCompletePage = lazyPage(() => import('./pages/SsoCompletePage'));
 const SignupPage = lazyNamed(() => import('./pages/SignupPage'), 'SignupPage');
 const SignupVerifyPage = lazyNamed(() => import('./pages/SignupVerifyPage'), 'SignupVerifyPage');
 const ShareLinkViewerPage = lazyNamed(() => import('./pages/ShareLinkViewerPage'), 'ShareLinkViewerPage');
@@ -73,6 +74,7 @@ function App() {
             <Suspense fallback={<RouteLoadingFallback />}>
               <Routes>
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/login/sso" element={<SsoCompletePage />} />
                 <Route path="/signup" element={<SignupPage />} />
                 <Route path="/signup/verify" element={<SignupVerifyPage />} />
                 <Route path="/view/:slug" element={<ShareLinkViewerPage />} />

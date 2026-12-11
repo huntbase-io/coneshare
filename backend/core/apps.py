@@ -11,3 +11,6 @@ class CoreConfig(AppConfig):
         """
         # Import signals to connect them
         import core.signals
+
+        from core.google_sso import log_configuration_warnings
+        log_configuration_warnings()
