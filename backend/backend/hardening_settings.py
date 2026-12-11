@@ -81,7 +81,7 @@ DEFAULT_THROTTLE_RATES = {
     'viewer_ip': '3000/hour',
     'login': '10/min',
     'password_verify': '5/min',
-    'request_access': '10/hour',
+    'request_access': '20/hour',
     'request_access_email': '5/hour',
     'access_confirm': '10/min',
     'google_sso': '30/min',
