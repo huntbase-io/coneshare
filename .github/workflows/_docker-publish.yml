@@ -1,19 +1,22 @@
-# Reusable workflow (workflow_call) shared by build-ci.yml (:rolling) and
-# release.yml (:<version>) to build and publish multi-arch (linux/amd64 &
-# linux/arm64) Docker images for both coneshare and coneshare-mcp.
+# Reusable workflow (workflow_call) shared by build-ci.yml (:main) and
+# release.yml (:<version>). Builds the coneshare and coneshare-mcp images for
+# linux/amd64 and pushes them to Huntbase's Artifact Registry:
+#   europe-west2-docker.pkg.dev/huntbase-tools/huntbase/coneshare
+#   europe-west2-docker.pkg.dev/huntbase-tools/huntbase/coneshare-mcp
+# Each build is tagged with the requested tag and with the short commit SHA.
 #
-# Architecture:
-#   1. build-and-push-arch: Builds each architecture natively on dedicated runners
-#      and pushes immutable digests without creating temporary per-arch tags.
-#   2. merge-manifests: Combines the amd64 and arm64 digests into a single
-#      multi-arch manifest list for each target tag and verifies the result.
-name: Publish Multi-Arch Docker Images
+# Authentication is keyless (GitHub OIDC -> Workload Identity Federation). The
+# provider and service account come from repository variables, set with:
+#   gh variable set GCP_WORKLOAD_IDENTITY_PROVIDER --repo huntbase-io/coneshare
+#   gh variable set GCP_SERVICE_ACCOUNT --repo huntbase-io/coneshare
+# The caller must grant `id-token: write`.
+name: Publish Docker images
 
 on:
   workflow_call:
     inputs:
       image_tag:
-        description: 'Docker image tag to publish (e.g. rolling or 1.12.0)'
+        description: 'Image tag to publish (e.g. main or 2.0.0-huntbase.1)'
         required: true
         type: string
       app_version:
@@ -29,148 +32,72 @@ on:
         required: false
         default: ''
         type: string
-    secrets:
-      DOCKERHUB_USERNAME:
-        required: true
-      DOCKERHUB_TOKEN:
-        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  REGISTRY_HOST: europe-west2-docker.pkg.dev
+  IMAGE_REGISTRY: europe-west2-docker.pkg.dev/huntbase-tools/huntbase
 
 jobs:
-  # Build amd64 and arm64 in parallel on native runners to avoid slow,
-  # OOM-prone QEMU emulation for heavy dependencies (LibreOffice, FFmpeg, etc.).
-  build-and-push-arch:
-    name: Build & Push (${{ matrix.arch }})
-    runs-on: ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: amd64
-            platform: linux/amd64
-            runner: ubuntu-latest
-          - arch: arm64
-            platform: linux/arm64
-            runner: ubuntu-24.04-arm
-
+  build-and-push:
+    name: Build & push (linux/amd64)
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.checkout_ref }}
 
-      # Creates a docker-container Buildx builder required for push-by-digest
-      # and cross-target named contexts defined in docker-bake.hcl.
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Log in to Docker Hub
+      - name: Authenticate to Google Cloud
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          token_format: access_token
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Log in to Artifact Registry
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          registry: ${{ env.REGISTRY_HOST }}
+          username: oauth2accesstoken
+          password: ${{ steps.auth.outputs.access_token }}
 
-      - name: Build and push images by digest
+      - name: Build and push images
         env:
           APP_VERSION: ${{ inputs.app_version }}
           FULL_GIT_SHA: ${{ inputs.git_sha }}
-          IMAGE_REGISTRY: conesharedev
-          TARGET_PLATFORM: ${{ matrix.platform }}
+          IMAGE_TAG: ${{ inputs.image_tag }}
         run: |
           set -euo pipefail
-          # Normalize to a 10-char short SHA for consistent frontend build metadata
-          # across both build-ci.yml (40-char github.sha) and release.yml.
           export GIT_SHA="${FULL_GIT_SHA:0:10}"
-
-          # Override platforms on coneshare/mcp to build only this runner's native arch.
-          # Clear tagged refs from docker-bake.hcl (tags=) and pass untagged repo names
-          # in output so BuildKit pushes immutable digests without rejecting tagged refs
-          # or polluting Docker Hub with temporary -amd64/-arm64 tags; intermediate
-          # core/frontend targets are not pushed.
+          cat > /tmp/huntbase-tags.hcl <<HCL
+          target "coneshare" {
+            platforms = ["linux/amd64"]
+            tags = ["${IMAGE_REGISTRY}/coneshare:${IMAGE_TAG}", "${IMAGE_REGISTRY}/coneshare:${GIT_SHA}"]
+          }
+          target "mcp" {
+            platforms = ["linux/amd64"]
+            tags = ["${IMAGE_REGISTRY}/coneshare-mcp:${IMAGE_TAG}", "${IMAGE_REGISTRY}/coneshare-mcp:${GIT_SHA}"]
+          }
+          HCL
           docker buildx bake \
             --file docker-bake.hcl \
-            --set "coneshare.platform=${TARGET_PLATFORM}" \
-            --set "mcp.platform=${TARGET_PLATFORM}" \
-            --set "coneshare.tags=" \
-            --set "mcp.tags=" \
-            --set "coneshare.output=type=image,name=${IMAGE_REGISTRY}/coneshare,push-by-digest=true,name-canonical=true,push=true" \
-            --set "mcp.output=type=image,name=${IMAGE_REGISTRY}/coneshare-mcp,push-by-digest=true,name-canonical=true,push=true" \
+            --file /tmp/huntbase-tags.hcl \
+            --push \
             --metadata-file /tmp/bake-meta.json \
             publish
-
-          # Extract pushed image digests (jq -er fails fast if any digest is missing)
-          # to hand off to the merge-manifests job via artifacts.
-          mkdir -p /tmp/digests
-          jq -er '.coneshare["containerimage.digest"]' /tmp/bake-meta.json > /tmp/digests/coneshare.digest
-          jq -er '.mcp["containerimage.digest"]' /tmp/bake-meta.json > /tmp/digests/mcp.digest
-          echo "coneshare (${TARGET_PLATFORM}): $(cat /tmp/digests/coneshare.digest)"
-          echo "mcp (${TARGET_PLATFORM}): $(cat /tmp/digests/mcp.digest)"
-
-      - name: Upload digest artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: digests-${{ matrix.arch }}
-          path: /tmp/digests/
-          if-no-files-found: error
-          retention-days: 1
-
-  # Wait for both native arch builds to complete, then combine their digests
-  # into multi-arch manifest lists and verify both architectures are present.
-  merge-manifests:
-    name: Merge Multi-Arch Manifests
-    needs: build-and-push-arch
-    runs-on: ubuntu-latest
-
-    steps:
-      # With pattern set (and merge-multiple=false default), download-artifact@v4
-      # places each artifact in its own directory: /tmp/digests/digests-<arch>/.
-      - name: Download digest artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: /tmp/digests
-          pattern: digests-*
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      # Publish the final multi-arch manifest list per tag pointing to both
-      # amd64 and arm64 digests (attestations are disabled in docker-bake.hcl).
-      - name: Create and push multi-arch manifests
-        env:
-          IMAGE_TAG: ${{ inputs.image_tag }}
-        run: |
-          set -euo pipefail
-          CONESHARE_AMD64=$(cat /tmp/digests/digests-amd64/coneshare.digest)
-          CONESHARE_ARM64=$(cat /tmp/digests/digests-arm64/coneshare.digest)
-          MCP_AMD64=$(cat /tmp/digests/digests-amd64/mcp.digest)
-          MCP_ARM64=$(cat /tmp/digests/digests-arm64/mcp.digest)
-
-          docker buildx imagetools create \
-            -t "conesharedev/coneshare:${IMAGE_TAG}" \
-            "conesharedev/coneshare@${CONESHARE_AMD64}" \
-            "conesharedev/coneshare@${CONESHARE_ARM64}"
-
-          docker buildx imagetools create \
-            -t "conesharedev/coneshare-mcp:${IMAGE_TAG}" \
-            "conesharedev/coneshare-mcp@${MCP_AMD64}" \
-            "conesharedev/coneshare-mcp@${MCP_ARM64}"
-
-      # Post-publish verification: assert both linux/amd64 and linux/arm64
-      # appear in each published manifest list.
-      - name: Inspect published multi-arch manifests
-        env:
-          IMAGE_TAG: ${{ inputs.image_tag }}
-        run: |
-          set -euo pipefail
-          for img in "conesharedev/coneshare:${IMAGE_TAG}" "conesharedev/coneshare-mcp:${IMAGE_TAG}"; do
-            echo "=== Inspecting ${img} ==="
-            manifest=$(docker buildx imagetools inspect "$img")
-            echo "$manifest"
-            echo "$manifest" | grep -q "linux/amd64"
-            echo "$manifest" | grep -q "linux/arm64"
-          done
+          {
+            echo "### Published images"
+            echo
+            echo "- \`${IMAGE_REGISTRY}/coneshare:${IMAGE_TAG}\` (\`${GIT_SHA}\`)"
+            echo "  digest \`$(jq -r '.coneshare["containerimage.digest"]' /tmp/bake-meta.json)\`"
+            echo "- \`${IMAGE_REGISTRY}/coneshare-mcp:${IMAGE_TAG}\` (\`${GIT_SHA}\`)"
+            echo "  digest \`$(jq -r '.mcp["containerimage.digest"]' /tmp/bake-meta.json)\`"
+          } >> "$GITHUB_STEP_SUMMARY"

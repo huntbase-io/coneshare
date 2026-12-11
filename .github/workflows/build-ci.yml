@@ -204,9 +204,11 @@ jobs:
       (needs.test-backend.result == 'success' || needs.test-backend.result == 'skipped') &&
       (needs.test-frontend.result == 'success' || needs.test-frontend.result == 'skipped') &&
       (needs.test-mcp.result == 'success' || needs.test-mcp.result == 'skipped')
+    permissions:
+      contents: read
+      id-token: write
     uses: ./.github/workflows/_docker-publish.yml
     with:
-      image_tag: rolling
-      app_version: rolling
+      image_tag: main
+      app_version: main
       git_sha: ${{ github.sha }}
-    secrets: inherit
