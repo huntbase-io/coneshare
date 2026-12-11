@@ -17,14 +17,16 @@ def clear_setting_cache_on_save(sender, instance, **kwargs):
 
 
 @receiver(user_logged_in)
-def record_user_login(sender, request, user, **kwargs):
+def record_user_login(sender, request, user, login_method='password', **kwargs):
     """
-    Records a user's login activity.
+    Records a user's login activity. Senders may pass ``login_method``
+    (e.g. "google"); password logins use the default.
     """
     ip_address = get_client_ip(request)
     user_agent = request.META.get('HTTP_USER_AGENT', '')[:255]
     LoginActivity.objects.create(
         user=user,
         ip_address=ip_address,
-        user_agent=user_agent
+        user_agent=user_agent,
+        method=str(login_method or 'password')[:20],
     )

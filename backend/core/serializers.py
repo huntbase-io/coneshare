@@ -355,7 +355,7 @@ class LoginActivitySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = LoginActivity
-        fields = ['id', 'user_id', 'user_email', 'user_name', 'created_at', 'ip_address', 'user_agent', 'country', 'city']
+        fields = ['id', 'user_id', 'user_email', 'user_name', 'created_at', 'ip_address', 'user_agent', 'method', 'country', 'city']
 
     def _get_geoip_data(self, obj):
         if not hasattr(obj, '_geoip_data_cache'):
