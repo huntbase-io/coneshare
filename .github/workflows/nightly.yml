@@ -1,9 +1,8 @@
 name: Nightly E2E & Full Regression
 
 on:
-  schedule:
-    # Runs every day at 18:00 UTC (02:00 CST / UTC+8)
-    - cron: '0 18 * * *'
+  # Huntbase fork: the daily schedule is off (it opens issues and tests
+  # upstream images). Run it by hand when needed.
   # Allow manual dispatch from GitHub Actions UI anytime
   workflow_dispatch:
     inputs:
