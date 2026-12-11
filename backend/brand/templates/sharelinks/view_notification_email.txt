@@ -1,6 +1,8 @@
 {% if owner_name %}Hi {{ owner_name }},{% else %}Hi,{% endif %}
 
-{% if headline %}{{ headline }}{% else %}'{{ target_name }}' was viewed.{% endif %}
+{% if headline %}{{ headline }}{% else %}'{{ target_name }}' was viewed.{% endif %}{% if event_text %}
+
+{{ event_text }}{% endif %}
 
 - Time: {{ viewed_at|date:"j F Y, H:i" }}
 - Location: {{ location }}
