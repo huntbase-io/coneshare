@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.unmock('../../brand/brand.config');
@@ -29,5 +29,21 @@ describe('Huntbase brand layer', () => {
     const band = container.querySelector('header[data-brand-band]');
     expect(band).not.toBeNull();
     expect(band.querySelector('img')).toHaveAttribute('src', '/brand/huntbase-lockup-white.svg');
+  });
+
+  it('shows a wide room logo at full width in place of the name', () => {
+    render(
+      <GateLayout publicMeta={{ resolved_brand_logo_url: 'https://example.com/lockup.png', target_name: 'Room' }} showAccessOwnerCard={false}>
+        <div />
+      </GateLayout>
+    );
+    const logo = screen.getByAltText('Huntbase logo');
+    Object.defineProperty(logo, 'naturalWidth', { value: 2400 });
+    Object.defineProperty(logo, 'naturalHeight', { value: 525 });
+    fireEvent.load(logo);
+    expect(logo).toHaveClass('w-auto');
+    // Only the band's (visually hidden) name remains; the card shows the lockup alone.
+    expect(screen.getAllByText('Huntbase')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'About Huntbase' })).toHaveAttribute('href', 'https://www.huntbase.io');
   });
 });
