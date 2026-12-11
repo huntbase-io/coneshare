@@ -28,6 +28,7 @@ vi.mock('../brand/brand.config', async (importOriginal) => {
       privacyPolicyUrl: 'https://www.coneshare.com/privacy-policy',
       showViewerPoweredBy: true,
       bandLogoUrl: null,
+      watermarkColor: '#000000',
     },
   };
 });
