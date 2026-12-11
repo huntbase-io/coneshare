@@ -209,4 +209,53 @@ describe("LoginPage", () => {
       expect(submitButton).not.toBeDisabled();
     });
   });
+
+  describe("Sign in with Google", () => {
+    it("hides the Google button when the feature is not configured", async () => {
+      authService.getPublicSettings.mockResolvedValue({ enable_public_signup: false, google_sso_enabled: false });
+      renderComponent();
+      await waitFor(() => expect(authService.getPublicSettings).toHaveBeenCalled());
+      expect(screen.queryByRole("link", { name: /Sign in with Google/i })).not.toBeInTheDocument();
+      expect(screen.getByLabelText(/Password/i)).toBeInTheDocument();
+    });
+
+    it("shows a plain link to our own start endpoint, carrying a safe next path", async () => {
+      authService.getPublicSettings.mockResolvedValue({ google_sso_enabled: true, password_login_disabled: false });
+      renderComponent([{ pathname: "/login", state: { from: { pathname: "/documents", search: "?folder=f1" } } }]);
+      const link = await screen.findByRole("link", { name: /Sign in with Google/i });
+      expect(link.getAttribute("href")).toBe(
+        "/api/v1/auth/google/start/?next=%2Fdocuments%3Ffolder%3Df1"
+      );
+      expect(screen.getByLabelText(/Password/i)).toBeInTheDocument();
+    });
+
+    it("never forwards an external next target", async () => {
+      authService.getPublicSettings.mockResolvedValue({ google_sso_enabled: true });
+      renderComponent([{ pathname: "/login", state: { from: "//evil.example/x" } }]);
+      const link = await screen.findByRole("link", { name: /Sign in with Google/i });
+      expect(link.getAttribute("href")).toBe("/api/v1/auth/google/start/?next=%2F");
+    });
+
+    it("hides the password form when password login is disabled", async () => {
+      authService.getPublicSettings.mockResolvedValue({ google_sso_enabled: true, password_login_disabled: true });
+      renderComponent();
+      await screen.findByRole("link", { name: /Sign in with Google/i });
+      expect(screen.queryByLabelText(/Password/i)).not.toBeInTheDocument();
+      expect(screen.getByText(/Password sign-in is disabled/i)).toBeInTheDocument();
+    });
+
+    it("shows a clear message for an sso_error code", async () => {
+      authService.getPublicSettings.mockResolvedValue({ google_sso_enabled: true });
+      renderComponent(["/login?sso_error=domain_not_allowed"]);
+      expect(
+        await screen.findByText("Couldn't sign you in: this Google account is not in an allowed domain.")
+      ).toBeInTheDocument();
+    });
+
+    it("falls back to a generic message for unknown codes", async () => {
+      authService.getPublicSettings.mockResolvedValue({ google_sso_enabled: true });
+      renderComponent(["/login?sso_error=<script>"]);
+      expect(await screen.findByText(/Couldn't sign you in with Google/i)).toBeInTheDocument();
+    });
+  });
 });
