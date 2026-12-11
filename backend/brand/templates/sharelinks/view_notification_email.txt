@@ -1,4 +1,4 @@
-{% if owner_name %}Hi {{ owner_name }},{% else %}Hi,{% endif %}
+{% autoescape off %}{% if owner_name %}Hi {{ owner_name }},{% else %}Hi,{% endif %}
 
 {% if headline %}{{ headline }}{% else %}'{{ target_name }}' was viewed.{% endif %}{% if event_text %}
 
@@ -16,3 +16,4 @@ Pages and files:
 Session details: {{ show_details_url }}
 {% endif %}
 Sent by your Huntbase data room.
+{% endautoescape %}

@@ -1,4 +1,4 @@
-Verify your account
+{% autoescape off %}Verify your account
 
 Verify your email to activate your Huntbase data room account:
 {{ verify_url }}
@@ -6,3 +6,4 @@ Verify your email to activate your Huntbase data room account:
 If you didn't ask for this, ignore this email.
 
 Huntbase
+{% endautoescape %}
