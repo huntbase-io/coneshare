@@ -79,8 +79,33 @@ const en = {
     downloadFolderFailed: "Couldn't download the folder. Try again.",
     downloadArchiveFailed: "Couldn't download the data room. Try again.",
   },
+  common: {
+    save: 'Save changes',
+  },
+  settings: {
+    disconnectNotice: 'Documents imported from this provider stay in the data room but can no longer be refreshed or synced.',
+    apiKeySubtitle: 'API keys let external tools (such as MCP servers) act on your data room account.',
+    mcpSetupGuideTitle: 'How to connect your AI agent to the data room MCP server',
+  },
   admin: {
+    brandingTitle: 'Brand customisation',
+    brandNameHelp: 'Shown in headers, sign-in and access screens.',
     uploadLimits: 'PNG, JPG or WebP, up to 2 MB. Wide logos are shown at full width.',
+  },
+  datarooms: {
+    brandCustomization: 'Brand customisation',
+    presetPalettes: 'Preset palettes',
+    primaryColor: 'Primary colour',
+    secondaryColor: 'Secondary colour',
+    accentColor: 'Accent colour',
+    bannerMode: 'Banner mode',
+    bannerModeSingle: 'Single banner',
+    bannerModeGallery: 'Banner gallery',
+    bannerModeNone: 'No banner',
+    uploadBanner: 'Upload banner',
+    livePreview: 'Live preview',
+    previewHeader: 'Preview header',
+    accentButton: 'Accent button',
   },
 };
 
