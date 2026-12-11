@@ -364,9 +364,10 @@ def resolve_user(config: SSOConfig, claims: dict):
                 )
             logger.info("Google sign-in auto-created console user %s", user.pk)
         except IntegrityError:
-            user = User.objects.filter(email__iexact=email).first()
-            if user is None:
+            existing = User.objects.filter(email__iexact=email).first()
+            if existing is None:
                 raise SSOError('account_conflict', 'could not create user')
+            user = existing
     else:
         raise SSOError('user_not_found', 'no console user with this email')
 
