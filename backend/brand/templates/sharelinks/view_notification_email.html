@@ -1,0 +1,21 @@
+{% extends "brand/email_base.html" %}
+{% block title %}{{ target_name }} was viewed{% endblock %}
+{% block content %}
+<p style="margin:0 0 12px 0;">{% if owner_name %}Hi {{ owner_name }},{% else %}Hi,{% endif %}</p>
+<p style="margin:0 0 20px 0;">{% if headline %}{{ headline }}{% else %}<strong>{{ target_name }}</strong> was viewed.{% endif %}</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #14112b;font-size:14px;">
+  <tr><td style="padding:8px 0;color:#5f5a75;width:140px;border-bottom:1px solid #e6e2f0;">Time</td><td style="padding:8px 0;border-bottom:1px solid #e6e2f0;">{{ viewed_at|date:"j F Y, H:i" }}</td></tr>
+  <tr><td style="padding:8px 0;color:#5f5a75;border-bottom:1px solid #e6e2f0;">Location</td><td style="padding:8px 0;border-bottom:1px solid #e6e2f0;">{{ location }}</td></tr>
+  <tr><td style="padding:8px 0;color:#5f5a75;border-bottom:1px solid #e6e2f0;">IP address</td><td style="padding:8px 0;border-bottom:1px solid #e6e2f0;font-family:'Geist Mono',ui-monospace,monospace;">{{ ip_address }}</td></tr>
+  <tr><td style="padding:8px 0;color:#5f5a75;border-bottom:1px solid #e6e2f0;">Operating system</td><td style="padding:8px 0;border-bottom:1px solid #e6e2f0;">{{ os }}</td></tr>
+  <tr><td style="padding:8px 0;color:#5f5a75;border-bottom:1px solid #e6e2f0;">Browser</td><td style="padding:8px 0;border-bottom:1px solid #e6e2f0;">{{ browser }}</td></tr>
+</table>
+{% if activity_stats %}
+<p style="margin:24px 0 8px 0;font-weight:600;">Pages and files</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-top:1px solid #14112b;font-size:14px;">
+  {% for stat in activity_stats %}<tr><td style="padding:8px 0;color:#5f5a75;border-bottom:1px solid #e6e2f0;">{{ stat.name }}</td><td style="padding:8px 0;border-bottom:1px solid #e6e2f0;">{{ stat.value }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% if show_details_url %}{% include "brand/email_button.html" with url=show_details_url label="Show session details" %}{% endif %}
+{% endblock %}
+{% block footer %}Sent by your Huntbase data room.<br>Huntbase Ltd · huntbase.io{% endblock %}

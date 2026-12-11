@@ -1,0 +1,16 @@
+{% if owner_name %}Hi {{ owner_name }},{% else %}Hi,{% endif %}
+
+{% if headline %}{{ headline }}{% else %}'{{ target_name }}' was viewed.{% endif %}
+
+- Time: {{ viewed_at|date:"j F Y, H:i" }}
+- Location: {{ location }}
+- IP address: {{ ip_address }}
+- Operating system: {{ os }}
+- Browser: {{ browser }}
+{% if activity_stats_txt %}
+Pages and files:
+{% for stat in activity_stats_txt %}{{ stat }}
+{% endfor %}{% endif %}{% if show_details_url %}
+Session details: {{ show_details_url }}
+{% endif %}
+Sent by your Huntbase data room.

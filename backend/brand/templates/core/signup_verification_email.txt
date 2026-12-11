@@ -1,0 +1,8 @@
+Verify your account
+
+Verify your email to activate your Huntbase data room account:
+{{ verify_url }}
+
+If you didn't ask for this, ignore this email.
+
+Huntbase

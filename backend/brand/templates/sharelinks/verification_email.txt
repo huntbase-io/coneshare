@@ -1,0 +1,11 @@
+Verify your email
+
+Open the link below to view '{{ target_name }}':
+
+{{ access_url }}
+
+The link expires in 15 minutes. Everything in this room is confidential.
+
+If you didn't ask for this, ignore this email.
+
+Huntbase

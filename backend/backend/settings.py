@@ -260,7 +260,9 @@ ROOT_URLCONF = 'backend.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        # Optional template override dirs (os.pathsep-separated, relative to BASE_DIR),
+        # e.g. EXTRA_TEMPLATE_DIRS=brand/templates to use the Huntbase email templates.
+        'DIRS': [BASE_DIR / d for d in os.environ.get('EXTRA_TEMPLATE_DIRS', '').split(os.pathsep) if d],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
