@@ -302,6 +302,7 @@ REST_FRAMEWORK = {
         'health_check': '1000/min',
         'document_copy': '5/min',
         'oauth_dcr': '20/hour',
+        'google_sso': '30/min',
     }
 }
 
@@ -644,6 +645,37 @@ DROPBOX_APP_SECRET = ''
 # Get these from your Google Cloud Console.
 GOOGLE_DRIVE_CLIENT_ID = ''
 GOOGLE_DRIVE_CLIENT_SECRET = ''
+
+
+# ==============================================================================
+# SIGN IN WITH GOOGLE (team console only; data room viewers are not affected)
+# ==============================================================================
+# The feature is OFF unless client id, client secret and at least one allowed
+# hosted domain are configured. See core/google_sso.py and
+# docs/features/google-sso.md.
+def _env_flag(name: str, default: str = 'false') -> bool:
+    return os.environ.get(name, default).strip().lower() in ('true', '1', 't', 'yes')
+
+
+GOOGLE_SSO_CLIENT_ID = os.environ.get('GOOGLE_SSO_CLIENT_ID', '').strip()
+GOOGLE_SSO_CLIENT_SECRET = os.environ.get('GOOGLE_SSO_CLIENT_SECRET', '').strip()
+GOOGLE_SSO_ALLOWED_DOMAINS = [
+    d.strip().lower()
+    for d in os.environ.get('GOOGLE_SSO_ALLOWED_DOMAINS', '').split(',')
+    if d.strip()
+]
+GOOGLE_SSO_AUTO_CREATE_USERS = _env_flag('GOOGLE_SSO_AUTO_CREATE_USERS')
+GOOGLE_SSO_DISABLE_PASSWORD_LOGIN = _env_flag('GOOGLE_SSO_DISABLE_PASSWORD_LOGIN')
+
+# TESTING ONLY: point the flow at another OpenID Connect provider (e.g. a local
+# mock). The overrides below are ignored unless GOOGLE_SSO_ALLOW_TEST_PROVIDER
+# is true; when honoured, a warning is logged at startup and on every sign-in
+# and the login page shows a "test identity provider" notice.
+GOOGLE_SSO_ALLOW_TEST_PROVIDER = _env_flag('GOOGLE_SSO_ALLOW_TEST_PROVIDER')
+GOOGLE_SSO_ISSUER = os.environ.get('GOOGLE_SSO_ISSUER', '').strip()
+GOOGLE_SSO_AUTHORIZATION_ENDPOINT = os.environ.get('GOOGLE_SSO_AUTHORIZATION_ENDPOINT', '').strip()
+GOOGLE_SSO_TOKEN_ENDPOINT = os.environ.get('GOOGLE_SSO_TOKEN_ENDPOINT', '').strip()
+GOOGLE_SSO_JWKS_URI = os.environ.get('GOOGLE_SSO_JWKS_URI', '').strip()
 
 
 # Nextcloud API Credentials

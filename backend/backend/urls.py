@@ -22,6 +22,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework_simplejwt.views import TokenRefreshView
 
 from backend.hardening_settings import swagger_ui_available
+from core.google_sso_views import GoogleSSOCallbackView, GoogleSSOExchangeView, GoogleSSOStartView
 from core.oauth_views import ConeshareOAuthServerMetadataView, require_oauth_enabled
 from core.views import (CustomTokenObtainPairView, LanguagesView, LogoutView, PublicSettingsView,
                         SetPasswordView, SignupRequestView,
@@ -52,6 +53,9 @@ urlpatterns = [
     path('api/v1/languages/', LanguagesView.as_view(), name='languages'),
     path('api/v1/public/settings/', PublicSettingsView.as_view(), name='public_settings'),
     path('api/v1/token/', CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/v1/auth/google/start/', GoogleSSOStartView.as_view(), name='google_sso_start'),
+    path('api/v1/auth/google/callback/', GoogleSSOCallbackView.as_view(), name='google_sso_callback'),
+    path('api/v1/auth/google/exchange/', GoogleSSOExchangeView.as_view(), name='google_sso_exchange'),
     path('api/v1/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('api/v1/logout/', LogoutView.as_view(), name='logout'),
     path('api/v1/users/set-password/', SetPasswordView.as_view(), name='set_password'),

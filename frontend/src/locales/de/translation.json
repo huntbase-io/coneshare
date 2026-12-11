@@ -354,7 +354,25 @@
     "privacy": "Datenschutz",
     "logout": "Abmelden",
     "forgotPassword": "Passwort vergessen?",
-    "verifyEmail": "E-Mail-Adresse bestätigen"
+    "verifyEmail": "E-Mail-Adresse bestätigen",
+    "sso": {
+      "google": "Mit Google anmelden",
+      "or": "oder",
+      "completing": "Anmeldung läuft…",
+      "testProvider": "Test-Identitätsanbieter: nicht für den Produktivbetrieb",
+      "passwordDisabled": "Die Anmeldung mit Passwort ist für diesen Arbeitsbereich deaktiviert.",
+      "errors": {
+        "domainNotAllowed": "Anmeldung nicht möglich: Dieses Google-Konto gehört zu keiner zugelassenen Domain.",
+        "emailUnverified": "Anmeldung nicht möglich: Google hat die E-Mail-Adresse dieses Kontos nicht bestätigt.",
+        "userNotFound": "Anmeldung nicht möglich: Für diese Google-Adresse gibt es kein Teamkonto. Bitten Sie einen Administrator um eine Einladung.",
+        "userInactive": "Anmeldung nicht möglich: Dieses Konto wurde deaktiviert.",
+        "identityMismatch": "Anmeldung nicht möglich: Dieses Konto ist mit einem anderen Google-Konto verknüpft. Wenden Sie sich an einen Administrator.",
+        "sessionExpired": "Anmeldung nicht möglich: Die Anmeldesitzung ist abgelaufen oder wurde bereits verwendet. Bitte versuchen Sie es erneut.",
+        "rateLimited": "Zu viele Anmeldeversuche. Bitte warten Sie eine Minute und versuchen Sie es erneut.",
+        "providerError": "Anmeldung nicht möglich: Die Google-Anmeldung wurde abgebrochen oder ist fehlgeschlagen.",
+        "generic": "Die Anmeldung mit Google ist fehlgeschlagen. Bitte versuchen Sie es erneut."
+      }
+    }
   },
   "documents": {
     "title": "Dokumente",
@@ -1344,7 +1362,10 @@
       "NEXT_CLOUD_CLIENT_SECRET": "Client-Geheimnis für Nextcloud-Integration.",
       "ENABLE_PUBLIC_SIGNUP": "Öffentliche Registrierung mit E-Mail-Verifizierung aktivieren.",
       "FLATTEN_WATERMARKED_DOWNLOADS": "Wenn aktiviert, werden mit Wasserzeichen versehene PDF-Downloads gerastert (in JPEGs gerendert und als PDF neu erstellt), um das Entfernen des Wasserzeichens zu verhindern."
-    }
+    },
+    "loginMethod": "Methode",
+    "loginMethodGoogle": "Google",
+    "loginMethodPassword": "Passwort"
   },
   "uploads": {
     "uploading_one": "{{count}} Datei wird hochgeladen...",

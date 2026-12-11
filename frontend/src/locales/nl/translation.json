@@ -354,7 +354,25 @@
     "privacy": "Privacybeleid",
     "logout": "Uitloggen",
     "forgotPassword": "Wachtwoord vergeten?",
-    "verifyEmail": "Verifieer uw e-mailadres"
+    "verifyEmail": "Verifieer uw e-mailadres",
+    "sso": {
+      "google": "Inloggen met Google",
+      "or": "of",
+      "completing": "Bezig met inloggen…",
+      "testProvider": "Test-identiteitsprovider: niet voor productiegebruik",
+      "passwordDisabled": "Inloggen met wachtwoord is uitgeschakeld voor deze werkruimte.",
+      "errors": {
+        "domainNotAllowed": "Inloggen mislukt: dit Google-account hoort niet bij een toegestaan domein.",
+        "emailUnverified": "Inloggen mislukt: Google heeft het e-mailadres van dit account niet geverifieerd.",
+        "userNotFound": "Inloggen mislukt: er is geen teamaccount voor dit Google-adres. Vraag een beheerder om een uitnodiging.",
+        "userInactive": "Inloggen mislukt: dit account is gedeactiveerd.",
+        "identityMismatch": "Inloggen mislukt: dit account is gekoppeld aan een ander Google-account. Neem contact op met een beheerder.",
+        "sessionExpired": "Inloggen mislukt: de inlogsessie is verlopen of al gebruikt. Probeer het opnieuw.",
+        "rateLimited": "Te veel inlogpogingen. Wacht een minuut en probeer het opnieuw.",
+        "providerError": "Inloggen mislukt: inloggen met Google is geannuleerd of mislukt.",
+        "generic": "Inloggen met Google is mislukt. Probeer het opnieuw."
+      }
+    }
   },
   "documents": {
     "title": "Documenten",
@@ -1318,7 +1336,10 @@
       "NEXT_CLOUD_CLIENT_SECRET": "Clientgeheim voor de Nextcloud-integratie.",
       "ENABLE_PUBLIC_SIGNUP": "Openbare registratie met e-mailverificatie inschakelen.",
       "FLATTEN_WATERMARKED_DOWNLOADS": "Indien ingeschakeld worden pdf-downloads met watermerk afgevlakt (gerasterd naar JPEG's en opnieuw samengesteld tot pdf) om te voorkomen dat het watermerk wordt verwijderd."
-    }
+    },
+    "loginMethod": "Methode",
+    "loginMethodGoogle": "Google",
+    "loginMethodPassword": "Wachtwoord"
   },
   "uploads": {
     "uploading_one": "{{count}} bestand uploaden...",

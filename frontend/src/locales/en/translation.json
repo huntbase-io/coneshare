@@ -354,7 +354,25 @@
     "privacy": "Privacy Policy",
     "logout": "Log Out",
     "forgotPassword": "Forgot Password?",
-    "verifyEmail": "Verify your email"
+    "verifyEmail": "Verify your email",
+    "sso": {
+      "google": "Sign in with Google",
+      "or": "or",
+      "completing": "Signing you in…",
+      "testProvider": "Test identity provider: not for production use",
+      "passwordDisabled": "Password sign-in is disabled for this workspace.",
+      "errors": {
+        "domainNotAllowed": "Couldn't sign you in: this Google account is not in an allowed domain.",
+        "emailUnverified": "Couldn't sign you in: Google has not verified this account's email address.",
+        "userNotFound": "Couldn't sign you in: there is no team account for this Google address. Ask an administrator to invite you.",
+        "userInactive": "Couldn't sign you in: this account has been deactivated.",
+        "identityMismatch": "Couldn't sign you in: this account is linked to a different Google account. Ask an administrator for help.",
+        "sessionExpired": "Couldn't sign you in: the sign-in session expired or was already used. Please try again.",
+        "rateLimited": "Too many sign-in attempts. Please wait a minute and try again.",
+        "providerError": "Couldn't sign you in: Google sign-in was cancelled or failed.",
+        "generic": "Couldn't sign you in with Google. Please try again."
+      }
+    }
   },
   "documents": {
     "title": "Documents",
@@ -1318,7 +1336,10 @@
       "NEXT_CLOUD_CLIENT_SECRET": "Client Secret for Nextcloud integration.",
       "ENABLE_PUBLIC_SIGNUP": "Enable public signup with email verification.",
       "FLATTEN_WATERMARKED_DOWNLOADS": "If true, watermarked PDF downloads are flattened (rasterized to JPEGs and recompiled to PDF) to prevent watermark stripping."
-    }
+    },
+    "loginMethod": "Method",
+    "loginMethodGoogle": "Google",
+    "loginMethodPassword": "Password"
   },
   "uploads": {
     "uploading_one": "Uploading {{count}} file...",

@@ -334,3 +334,22 @@ class TestHardeningSettings:
             content = handle.read()
         assert 'sentry.io' not in content
         assert '\nSENTRY_DSN=\n' in content
+
+
+class TestGoogleSignInCompatibility:
+    def test_google_routes_use_client_ip_scoped_throttle_not_login_lockout(self):
+        from core.google_sso_views import GoogleSSOCallbackView, GoogleSSOExchangeView, GoogleSSOStartView
+        from core.throttling import ClientIPScopedRateThrottle, LOGIN_URL_NAMES
+        for view in (GoogleSSOStartView, GoogleSSOCallbackView, GoogleSSOExchangeView):
+            assert view.throttle_classes == [ClientIPScopedRateThrottle]
+            assert view.throttle_scope == 'google_sso'
+        for path in ('/api/v1/auth/google/start/', '/api/v1/auth/google/callback/',
+                     '/api/v1/auth/google/exchange/'):
+            assert resolve(path).url_name not in LOGIN_URL_NAMES
+
+    def test_google_sso_rate_is_configurable(self, monkeypatch):
+        monkeypatch.setenv('THROTTLE_RATE_GOOGLE_SSO', '5/min')
+        g = {'DEBUG': False, 'SECRET_KEY': 'k', 'INTERNAL_API_TOKEN': 't', 'SITE_DOMAIN': 'https://x',
+             'REST_FRAMEWORK': {'DEFAULT_THROTTLE_RATES': {'google_sso': '30/min'}}, 'SPECTACULAR_SETTINGS': {}}
+        hardening_settings.apply(g)
+        assert g['REST_FRAMEWORK']['DEFAULT_THROTTLE_RATES']['google_sso'] == '5/min'

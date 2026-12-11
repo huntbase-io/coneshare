@@ -21,6 +21,9 @@ function SkeletonRow() {
         <Skeleton className="h-4 w-24" />
       </td>
       <td className="p-4">
+        <Skeleton className="h-4 w-16" />
+      </td>
+      <td className="p-4">
         <div className="space-y-1">
           <Skeleton className="h-4 w-20" />
           <Skeleton className="h-3 w-24" />
@@ -72,6 +75,7 @@ export function AdminLoginActivityPage() {
               <th className="p-4 text-left font-semibold">{t('analytics.visitor')}</th>
               <th className="p-4 text-left font-semibold">{t('analytics.viewedAt')}</th>
               <th className="p-4 text-left font-semibold">{t('analytics.location')}</th>
+              <th className="p-4 text-left font-semibold">{t('admin.loginMethod')}</th>
               <th className="p-4 text-left font-semibold">{t('analytics.userAgent')}</th>
             </tr>
           </thead>
@@ -117,6 +121,9 @@ export function AdminLoginActivityPage() {
                             ? `${activity.city}, ${activity.country}`
                             : activity.city || activity.country}
                         </div>
+                      </td>
+                      <td className="p-4 text-sm text-muted-foreground">
+                        {activity.method === 'google' ? t('admin.loginMethodGoogle') : t('admin.loginMethodPassword')}
                       </td>
                       <td className="p-4 text-sm text-muted-foreground">
                         <div>

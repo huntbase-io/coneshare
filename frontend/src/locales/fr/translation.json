@@ -271,7 +271,25 @@
     "privacy": "Politique de confidentialité",
     "logout": "Se déconnecter",
     "forgotPassword": "Mot de passe oublié ?",
-    "verifyEmail": "Vérifiez votre e-mail"
+    "verifyEmail": "Vérifiez votre e-mail",
+    "sso": {
+      "google": "Se connecter avec Google",
+      "or": "ou",
+      "completing": "Connexion en cours…",
+      "testProvider": "Fournisseur d'identité de test : ne pas utiliser en production",
+      "passwordDisabled": "La connexion par mot de passe est désactivée pour cet espace.",
+      "errors": {
+        "domainNotAllowed": "Connexion impossible : ce compte Google n'appartient pas à un domaine autorisé.",
+        "emailUnverified": "Connexion impossible : Google n'a pas vérifié l'adresse e-mail de ce compte.",
+        "userNotFound": "Connexion impossible : aucun compte d'équipe ne correspond à cette adresse Google. Demandez une invitation à un administrateur.",
+        "userInactive": "Connexion impossible : ce compte a été désactivé.",
+        "identityMismatch": "Connexion impossible : ce compte est lié à un autre compte Google. Contactez un administrateur.",
+        "sessionExpired": "Connexion impossible : la session de connexion a expiré ou a déjà été utilisée. Veuillez réessayer.",
+        "rateLimited": "Trop de tentatives de connexion. Patientez une minute puis réessayez.",
+        "providerError": "Connexion impossible : la connexion Google a été annulée ou a échoué.",
+        "generic": "La connexion avec Google a échoué. Veuillez réessayer."
+      }
+    }
   },
   "settings": {
     "title": "Paramètres utilisateur",
@@ -1474,7 +1492,10 @@
       "NEXT_CLOUD_CLIENT_SECRET": "Secret client pour l'intégration Nextcloud.",
       "ENABLE_PUBLIC_SIGNUP": "Activer l'inscription publique avec vérification de l'adresse e-mail.",
       "FLATTEN_WATERMARKED_DOWNLOADS": "Si activé, les téléchargements de PDF avec filigrane sont aplatis (convertis en images puis recompilés en PDF) pour empêcher la suppression du filigrane."
-    }
+    },
+    "loginMethod": "Méthode",
+    "loginMethodGoogle": "Google",
+    "loginMethodPassword": "Mot de passe"
   },
   "uploads": {
     "uploading_one": "Téléversement de {{count}} fichier...",

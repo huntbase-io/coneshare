@@ -84,6 +84,7 @@ DEFAULT_THROTTLE_RATES = {
     'request_access': '10/hour',
     'request_access_email': '5/hour',
     'access_confirm': '10/min',
+    'google_sso': '30/min',
 }
 
 def apply(g):

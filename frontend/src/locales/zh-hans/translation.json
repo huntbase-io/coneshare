@@ -354,7 +354,25 @@
     "privacy": "隐私政策",
     "logout": "退出登录",
     "forgotPassword": "忘记密码？",
-    "verifyEmail": "验证您的邮箱"
+    "verifyEmail": "验证您的邮箱",
+    "sso": {
+      "google": "使用 Google 登录",
+      "or": "或",
+      "completing": "正在登录…",
+      "testProvider": "测试身份提供方：请勿用于生产环境",
+      "passwordDisabled": "此工作区已停用密码登录。",
+      "errors": {
+        "domainNotAllowed": "无法登录：此 Google 账号不属于允许的域。",
+        "emailUnverified": "无法登录：Google 尚未验证此账号的电子邮件地址。",
+        "userNotFound": "无法登录：此 Google 地址没有对应的团队账号。请联系管理员邀请您。",
+        "userInactive": "无法登录：此账号已停用。",
+        "identityMismatch": "无法登录：此账号已关联其他 Google 账号。请联系管理员。",
+        "sessionExpired": "无法登录：登录会话已过期或已被使用。请重试。",
+        "rateLimited": "登录尝试过多。请稍等一分钟后重试。",
+        "providerError": "无法登录：Google 登录已取消或失败。",
+        "generic": "使用 Google 登录失败。请重试。"
+      }
+    }
   },
   "documents": {
     "title": "文档",
@@ -1319,7 +1337,10 @@
       "NEXT_CLOUD_CLIENT_SECRET": "Nextcloud 集成的 Client Secret。",
       "ENABLE_PUBLIC_SIGNUP": "开启支持邮箱验证的公共用户注册通道。",
       "FLATTEN_WATERMARKED_DOWNLOADS": "若启用，带水印的 PDF 下载将被平铺栅格化处理 (转为 JPEG 后重新合成 PDF) 以防水印被剥离。"
-    }
+    },
+    "loginMethod": "方式",
+    "loginMethodGoogle": "Google",
+    "loginMethodPassword": "密码"
   },
   "uploads": {
     "uploading_one": "正在上传 {{count}} 个文件...",
