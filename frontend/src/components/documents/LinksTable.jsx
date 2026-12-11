@@ -5,7 +5,7 @@ import { Fragment, useState } from 'react';
 import { FileTypeIcon } from './FileTypeIcon';
 import { toast } from 'sonner';
 import { UAParser } from 'ua-parser-js';
-import { generateShareLinkPreview, updateShareLink } from '../../services/api';
+import { duplicateShareLink, generateShareLinkPreview, updateShareLink } from '../../services/api';
 import { LinkSettingsSummary } from './LinkSettingsSummary';
 import { LinkActionsDropdown } from './LinkActionsDropdown';
 import { Button } from '../ui/Button';
@@ -167,6 +167,19 @@ export function LinksTable({
 }) {
   const { t } = useTranslation();
   const [expandedRowId, setExpandedRowId] = useState(null);
+
+  // Copies settings, allow-list and per-item room permissions to a new link URL.
+  const handleDuplicate = async (link) => {
+    try {
+      const response = await duplicateShareLink(link.id);
+      toast.success(t('links.duplicateSuccess', { name: response.data?.name || t('links.untitledLink') }));
+      if (onLinkUpdate) {
+        onLinkUpdate();
+      }
+    } catch {
+      toast.error(t('links.duplicateFailed'));
+    }
+  };
 
   const handleStatusChange = async (link, newStatus) => {
     try {
@@ -339,6 +352,7 @@ export function LinksTable({
                             onEdit={onEditLink}
                             onDelete={onDeleteLink}
                             onManagePermissions={onManagePermissions}
+                            onDuplicate={onLinkUpdate ? handleDuplicate : undefined}
                             contextType={contextType}
                           />
                         </TableCell>

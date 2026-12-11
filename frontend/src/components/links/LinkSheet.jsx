@@ -23,6 +23,9 @@ import { PasswordInput } from '../ui/PasswordInput';
 import { Select } from '../ui/Select';
 import { Textarea } from '../ui/Textarea';
 
+// Variables resolved server-side when the watermark is burned in ({{date}}/{{time}} are UTC).
+const WATERMARK_VARIABLES = ['{{ip-address}}', '{{email}}', '{{date}}', '{{time}}'];
+
 export function LinkSheet({
   isOpen,
   onOpenChange,
@@ -98,13 +101,14 @@ export function LinkSheet({
         setNdaError('');
         setIsAdvancedOpen(mode === 'allowlist' || nextRequireNda);
       } else {
+        // Safe defaults for new links: verified email, no download, no Q&A.
         setName('');
         setAudienceMode('anyone');
         setAudienceEmailsText('');
-        setRequiresEmail(false);
-        setRequiresEmailVerification(false);
-        setAllowDownload(true);
-        setEnableQna(true);
+        setRequiresEmail(true);
+        setRequiresEmailVerification(true);
+        setAllowDownload(false);
+        setEnableQna(false);
         setIsPasswordEnabled(false);
         setPassword('');
         setPasswordTouched(false);
@@ -334,22 +338,17 @@ export function LinkSheet({
                   placeholder={t('linkSheet.watermarkPlaceholder')}
                 />
                 <div className="flex items-center gap-2 pt-1">
-                  <span
-                    className="cursor-pointer rounded-md bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground hover:bg-secondary/80"
-                    onClick={() =>
-                      setWatermarkText((prev) => (prev ? `${prev} {{ip-address}}` : '{{ip-address}}'))
-                    }
-                  >
-                    {`{{ip-address}}`}
-                  </span>
-                  <span
-                    className="cursor-pointer rounded-md bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground hover:bg-secondary/80"
-                    onClick={() =>
-                      setWatermarkText((prev) => (prev ? `${prev} {{email}}` : '{{email}}'))
-                    }
-                  >
-                    {`{{email}}`}
-                  </span>
+                  {WATERMARK_VARIABLES.map((variable) => (
+                    <span
+                      key={variable}
+                      className="cursor-pointer rounded-md bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground hover:bg-secondary/80"
+                      onClick={() =>
+                        setWatermarkText((prev) => (prev ? `${prev} ${variable}` : variable))
+                      }
+                    >
+                      {variable}
+                    </span>
+                  ))}
                 </div>
               </div>
             )}

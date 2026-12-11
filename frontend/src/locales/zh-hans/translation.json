@@ -108,6 +108,9 @@
   },
   "links": {
     "copyLink": "复制链接",
+    "duplicateLink": "复制链接设置",
+    "duplicateSuccess": "已复制为链接 \"{{name}}\"。",
+    "duplicateFailed": "无法复制该链接。",
     "settingCount_one": "{{count}} 项设置",
     "settingCount_other": "{{count}} 项设置",
     "passwordProtected": "密码保护",

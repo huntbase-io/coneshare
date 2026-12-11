@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { MoreVertical, Eye, Pencil, Trash2, ShieldCheck, Copy } from 'lucide-react';
+import { MoreVertical, Eye, Pencil, Trash2, ShieldCheck, Copy, CopyPlus } from 'lucide-react';
 import { Button } from '../ui/Button';
 import {
   DropdownMenu,
@@ -20,6 +20,7 @@ export function LinkActionsDropdown({
   onEdit,
   onDelete,
   onManagePermissions,
+  onDuplicate,
   contextType,
 }) {
   const { t } = useTranslation();
@@ -52,6 +53,14 @@ export function LinkActionsDropdown({
         >
           <Copy className="mr-2 h-4 w-4" /> <span>{t('links.copyLink')}</span>
         </DropdownMenuItem>
+        {onDuplicate && (
+          <DropdownMenuItem
+            onSelect={() => onDuplicate(link)}
+            data-testid={`duplicate-link-menu-item-${link.id}`}
+          >
+            <CopyPlus className="mr-2 h-4 w-4" /> <span>{t('links.duplicateLink')}</span>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onSelect={() => onDelete(link)} className="text-red-600 focus:text-red-600">
           <Trash2 className="mr-2 h-4 w-4" /> <span>{t('common.delete')}</span>
         </DropdownMenuItem>

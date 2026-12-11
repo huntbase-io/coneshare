@@ -112,6 +112,9 @@
   },
   "links": {
     "copyLink": "Копировать ссылку",
+    "duplicateLink": "Дублировать ссылку",
+    "duplicateSuccess": "Ссылка продублирована как \"{{name}}\".",
+    "duplicateFailed": "Не удалось дублировать ссылку.",
     "settingCount_one": "{{count}} настройка",
     "settingCount_few": "{{count}} настройки",
     "settingCount_many": "{{count}} настроек",
