@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBranding } from '../../contexts/BrandingProvider';
 import { LanguagePicker } from '../common/LanguagePicker';
@@ -19,6 +20,9 @@ export function GateLayout({
   const displayBrandName = brandName || BRAND.name;
   const rawLogoUrl = publicMeta?.resolved_brand_logo_url || brandLogoUrl;
   const resolvedLogoUrl = rawLogoUrl && isSafeUrl(rawLogoUrl) ? rawLogoUrl : null;
+  // A wide logo (a horizontal lockup) already carries the name: show it at
+  // full width instead of squeezing it into the square slot.
+  const [isWideLogo, setIsWideLogo] = useState(false);
 
   return (
     <div data-brand-gate={BRAND.bandLogoUrl ? '' : undefined} className="min-h-screen bg-gray-50 text-gray-950 dark:bg-zinc-950 dark:text-zinc-50 flex flex-col justify-between relative selection:bg-slate-900 selection:text-white">
@@ -75,7 +79,10 @@ export function GateLayout({
                         brandName: displayBrandName,
                         defaultValue: `${displayBrandName} Logo`,
                       })}
-                      className="w-8 h-8 rounded-lg object-contain bg-white p-0.5 border border-gray-200 dark:border-zinc-700 shadow-sm shrink-0"
+                      onLoad={(e) => setIsWideLogo(e.currentTarget.naturalWidth > 2 * e.currentTarget.naturalHeight)}
+                      className={isWideLogo
+                        ? 'h-8 w-auto max-w-[12rem] object-contain shrink-0'
+                        : 'w-8 h-8 rounded-lg object-contain bg-white p-0.5 border border-gray-200 dark:border-zinc-700 shadow-sm shrink-0'}
                     />
                   ) : (
                     <div className="w-8 h-8 rounded-lg bg-gray-950 dark:bg-zinc-800 flex items-center justify-center text-white font-semibold text-sm shadow-sm ring-2 ring-gray-100 dark:ring-zinc-700 shrink-0">
@@ -83,9 +90,11 @@ export function GateLayout({
                     </div>
                   )}
                   <div className="min-w-0">
-                    <span className="text-sm font-semibold text-gray-900 dark:text-white truncate block">
-                      {displayBrandName}
-                    </span>
+                    {!isWideLogo && (
+                      <span className="text-sm font-semibold text-gray-900 dark:text-white truncate block">
+                        {displayBrandName}
+                      </span>
+                    )}
                     <p className="text-[11px] text-gray-500 dark:text-zinc-400 truncate">
                       {t('viewer.secureFileShare', { defaultValue: 'Secure File Share' })}
                     </p>

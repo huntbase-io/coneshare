@@ -49,7 +49,7 @@ export function DocumentViewerHeader({
           style={{ color: 'var(--viewer-primary, #111827)' }}
         >
           {(BRAND.bandLogoUrl || brandLogoUrl) && (
-            <img src={BRAND.bandLogoUrl || brandLogoUrl} alt={`${brandName} logo`} data-brand-logo="" className="h-6 w-6 object-contain" />
+            <img src={BRAND.bandLogoUrl || brandLogoUrl} alt={`${brandName} logo`} data-brand-logo="" className="h-6 w-auto max-w-[160px] object-contain" />
           )}
           <span data-brand-name="" className="truncate max-w-[120px] sm:max-w-[200px] text-sm sm:text-base">{brandName}</span>
         </a>
