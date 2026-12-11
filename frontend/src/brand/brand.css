@@ -125,6 +125,10 @@ body {
 [data-brand-band] .text-gray-700 {
   color: var(--primary-300) !important;
 }
+[data-brand-band] .bg-muted {
+  background-color: var(--primary-500) !important;
+  color: #fff !important;
+}
 [data-brand-band] button {
   color: #fff;
   background-color: transparent;
