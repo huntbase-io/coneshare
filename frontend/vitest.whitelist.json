@@ -81,6 +81,7 @@
     "src/tests/components/viewer/NDAForm.test.jsx",
     "src/tests/pages/PasswordSettingsPage.test.jsx",
     "src/tests/components/common/TopProgressBar.test.jsx",
+    "src/tests/components/documents/LinkDuplicate.test.jsx",
     "src/tests/pages/SsoCompletePage.test.jsx"
   ]
 }

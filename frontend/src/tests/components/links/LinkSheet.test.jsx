@@ -54,7 +54,25 @@ describe('LinkSheet', () => {
       expect(screen.getByText('Create New Link')).toBeInTheDocument();
       expect(screen.getByLabelText(/Name/)).toHaveValue('');
       expect(screen.getByLabelText(/Password protection/)).not.toBeChecked();
-      expect(screen.getByLabelText(/Allow download/)).toBeChecked();
+      // Safe defaults: verified email required, download off.
+      expect(screen.getByLabelText(/Allow download/)).not.toBeChecked();
+      expect(screen.getByLabelText(/Require email to view/)).toBeChecked();
+      expect(screen.getByLabelText(/Verify email to view/)).toBeChecked();
+    });
+
+    it('creates links with safe defaults (email verification on, download and Q&A off)', async () => {
+      api.createShareLink.mockResolvedValue({});
+      renderComponent();
+
+      await userEvent.type(screen.getByLabelText(/Name/), 'Investor');
+      await userEvent.click(screen.getByText('Save Changes'));
+
+      expect(api.createShareLink).toHaveBeenCalledWith(expect.objectContaining({
+        requires_email: true,
+        requires_email_verification: true,
+        allow_download: false,
+        enable_qna: false,
+      }));
     });
 
     it('should call createShareLink with correct data when password is not enabled', async () => {
@@ -258,7 +276,8 @@ describe('LinkSheet', () => {
 
       const advancedButton = screen.getByRole('button', { name: /Advanced settings/i });
       expect(advancedButton).toHaveAttribute('aria-expanded', 'false');
-      expect(screen.getByText('1 active')).toBeInTheDocument();
+      // Q&A is off by default, so nothing advanced is active yet.
+      expect(screen.queryByText(/\d+ active/)).not.toBeInTheDocument();
       expect(screen.queryByLabelText(/Who can access/)).not.toBeInTheDocument();
 
       await userEvent.click(advancedButton);
@@ -266,7 +285,7 @@ describe('LinkSheet', () => {
       expect(screen.getByLabelText(/Who can access/)).toBeInTheDocument();
 
       await userEvent.selectOptions(screen.getByLabelText(/Who can access/), 'allowlist');
-      expect(screen.getByText('2 active')).toBeInTheDocument();
+      expect(screen.getByText('1 active')).toBeInTheDocument();
     });
 
     it('keeps advanced settings collapsed in edit mode when no advanced options are active', () => {

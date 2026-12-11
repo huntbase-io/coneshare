@@ -1,5 +1,6 @@
 from typing import Dict, Iterable, Optional, Set
 
+from django.db import transaction
 from django.db.models import Q
 
 from backend.utils import get_unique_name
@@ -8,7 +9,7 @@ from datarooms.models import Dataroom, DataroomDocument
 from documents.fileserver import fileserver_client
 from documents.models import Document
 
-from .models import ShareLink, ViewSession
+from .models import ShareLink, ShareLinkDataroomSetting, ViewSession
 
 DocPagesMap = Dict[int, str]
 PagesMap = Dict[str, DocPagesMap]
@@ -220,3 +221,47 @@ def get_pages_map_for_sessions(sessions: Iterable[ViewSession]) -> PagesMap:
 
     return pages_map
 
+
+
+# Link settings copied by duplicate_share_link (everything that defines what a
+# viewer can do; not identity, counters or analytics).
+DUPLICATED_LINK_FIELDS = (
+    'document', 'dataroom', 'expires_at', 'password', 'requires_email',
+    'requires_email_verification', 'audience_mode', 'audience_emails',
+    'allow_download', 'enable_qna', 'enable_watermark', 'watermark_text',
+    'receive_email_notification', 'is_active', 'require_nda', 'nda_text',
+)
+
+
+def duplicate_share_link(source: ShareLink, user: User, name: Optional[str] = None) -> ShareLink:
+    """
+    Creates a new share link (new random slug) with the settings of `source`,
+    including its allow-list and, for data rooms, the per-item visibility,
+    download and watermark map. Analytics, sessions and Q&A are not copied.
+    """
+    base_name = (name or '').strip() or f"{source.name or 'Untitled Link'} (copy)"
+    with transaction.atomic():
+        new_link = ShareLink(created_by=user)
+        for field in DUPLICATED_LINK_FIELDS:
+            setattr(new_link, field, getattr(source, field))
+        new_link.audience_emails = list(source.audience_emails or [])
+        if source.dataroom is not None:
+            new_link.name = _get_unique_dataroom_share_link_name(source.dataroom, base_name)
+        elif source.document is not None:
+            new_link.name = _get_unique_share_link_name(source.document, base_name)
+        new_link.save()  # post_save creates default per-item rows for rooms
+
+        if source.dataroom_id:
+            copied = {
+                (row.dataroom_document_id, row.dataroom_folder_id): row
+                for row in ShareLinkDataroomSetting.objects.filter(share_link=source)
+            }
+            for row in ShareLinkDataroomSetting.objects.filter(share_link=new_link):
+                original = copied.get((row.dataroom_document_id, row.dataroom_folder_id))
+                if original is None:
+                    continue
+                row.is_visible = original.is_visible
+                row.allow_download = original.allow_download
+                row.enable_watermark = original.enable_watermark
+                row.save(update_fields=['is_visible', 'allow_download', 'enable_watermark', 'updated_at'])
+    return new_link

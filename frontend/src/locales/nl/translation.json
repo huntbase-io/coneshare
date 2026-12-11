@@ -108,6 +108,9 @@
   },
   "links": {
     "copyLink": "Link kopiëren",
+    "duplicateLink": "Link dupliceren",
+    "duplicateSuccess": "Link gedupliceerd als \"{{name}}\".",
+    "duplicateFailed": "De link kon niet worden gedupliceerd.",
     "settingCount_one": "{{count}} instelling",
     "settingCount_other": "{{count}} instellingen",
     "passwordProtected": "Beveiligd met wachtwoord",

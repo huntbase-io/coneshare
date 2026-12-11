@@ -834,14 +834,16 @@ class TestShareLinkViewDataView:
         )
         link = ShareLink.objects.create(document=doc, created_by=user)
 
-        with patch('documents.fileserver.fileserver_client.generate_preview_url', return_value="http://test.coneshare.com/files/preview/abc123"):
+        with patch('documents.fileserver.fileserver_client.generate_preview_url') as mock_preview_url:
             response = public_client.get(f'/api/v1/links/{link.slug}/view-data/')
 
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
         assert data['preview_mode'] == 'markdown'
         assert data['preview_status'] == 'ready'
-        assert data['markdown_preview_url'] == "http://test.coneshare.com/files/preview/abc123"
+        # Session-checked content endpoint, not a bearer file-server URL.
+        assert data['markdown_preview_url'] == f"http://test.coneshare.com/api/v1/links/{link.slug}/content/"
+        mock_preview_url.assert_not_called()
         assert data['pages'] == []
 
     @override_settings(SITE_DOMAIN="http://test.coneshare.com", ENABLE_VIDEO_PREVIEW=True)
@@ -901,9 +903,9 @@ class TestShareLinkViewDataView:
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
         assert "download_url" in data
-        assert data["download_url"] == "http://test.coneshare.com/files/download/some-token"
-
-        mock_fs_download_url.assert_called_once_with("path/to/original.pdf", is_internal=False, filename=share_link.document.name)
+        # Downloads go through the session-checked endpoint; no bearer URL is issued up front.
+        assert data["download_url"] == f"http://test.coneshare.com/api/v1/links/{share_link.slug}/download-file/"
+        mock_fs_download_url.assert_not_called()
 
     @patch('sharelinks.views.fileserver_client.generate_download_url')
     def test_get_share_link_data_uses_version_filename_when_different_from_doc_name(
@@ -919,8 +921,10 @@ class TestShareLinkViewDataView:
 
         response = public_client.get(f'/api/v1/links/{share_link.slug}/view-data/')
         assert response.status_code == status.HTTP_200_OK
+        response = public_client.get(f'/api/v1/links/{share_link.slug}/download-file/')
+        assert response.status_code == status.HTTP_302_FOUND
         assert mock_fs_download_url.call_args == call(
-            "path/to/video.mp4", is_internal=False, filename="clip.mp4"
+            "path/to/video.mp4", is_internal=False, filename="clip.mp4", expiry_seconds=60
         )
 
     @override_settings(SITE_DOMAIN="http://test.coneshare.com")
@@ -958,7 +962,8 @@ class TestShareLinkViewDataView:
         assert data['type'] == 'spreadsheet'
         assert data['preview_mode'] == 'spreadsheet'
         assert data['preview_status'] == 'ready'
-        assert data['spreadsheet_preview_url'] == "http://test.coneshare.com/files/download/sheet.json"
+        assert data['spreadsheet_preview_url'] == "http://test.coneshare.com/api/v1/links/sheet-slug-123/content/"
+        mock_fs_download_url.assert_not_called()
         assert data['num_pages'] == 3
 
     @patch.object(BasePreviewRenderer, 'enqueue_render_task')
@@ -3329,7 +3334,7 @@ class TestShareLinkPageView:
         assert response.status_code == status.HTTP_302_FOUND
         assert response.url == "http://test.coneshare.com/files/download/some-token"
         page = DocumentPage.objects.get(page_number=1)
-        mock_fs_download_url.assert_called_once_with(page.storage_key, is_internal=False)
+        mock_fs_download_url.assert_called_once_with(page.storage_key, is_internal=False, expiry_seconds=60)
 
     def test_get_page_unauthorized_fails(self, public_client, share_link, document_with_pages):
         """
@@ -4202,7 +4207,7 @@ class TestWatermarkingViews:
 
         assert response.status_code == status.HTTP_302_FOUND
         assert response.url == "http://fileserver.test/download/some-token"
-        mock_fs_download_url.assert_called_once_with(version.original_storage_key, is_internal=False, filename=document_with_page.name)
+        mock_fs_download_url.assert_called_once_with(version.original_storage_key, is_internal=False, filename=document_with_page.name, expiry_seconds=60)
 
     def test_download_non_watermarked_file_not_allowed(self, public_client, document_with_page):
         """Test that downloading is forbidden if allow_download is false for a non-watermarked link."""
@@ -4249,7 +4254,7 @@ class TestWatermarkingViews:
         assert 'ETag' in response
         assert response['ETag'] is not None
         assert 'Cache-Control' in response
-        assert response['Cache-Control'] == 'public, max-age=60, must-revalidate'
+        assert response['Cache-Control'] == 'private, max-age=60, must-revalidate'
 
     @patch('sharelinks.views.requests.get')
     @patch('sharelinks.views.fileserver_client.generate_download_url')
@@ -4796,7 +4801,7 @@ class TestWatermarkingViews:
         # 3. Try to download again - should succeed
         response_success = public_client.get(download_url)
         assert response_success.status_code == status.HTTP_302_FOUND
-        mock_fs_download_url.assert_called_once_with(version.original_storage_key, is_internal=False, filename=document_with_page.name)
+        mock_fs_download_url.assert_called_once_with(version.original_storage_key, is_internal=False, filename=document_with_page.name, expiry_seconds=60)
 
     @patch('sharelinks.views.fileserver_client.generate_download_url')
     def test_download_non_watermarked_dataroom_file_redirects(self, mock_fs_download_url, public_client, user, dataroom, document_factory):
@@ -4819,7 +4824,7 @@ class TestWatermarkingViews:
         assert response.status_code == status.HTTP_302_FOUND
         assert response.url == "http://fileserver.test/download/some-token"
         mock_fs_download_url.assert_called_once_with(
-            version.original_storage_key, is_internal=False, filename=doc.name
+            version.original_storage_key, is_internal=False, filename=doc.name, expiry_seconds=60
         )
 
     def test_download_file_email_protected_fails_without_auth(self, public_client, document_with_page, user):

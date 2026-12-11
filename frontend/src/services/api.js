@@ -371,6 +371,8 @@ export const updateShareLink = (id, data) => api.patch(`/share-links/${id}/`, da
 
 export const deleteShareLink = (id) => api.delete(`/share-links/${id}/`);
 
+export const duplicateShareLink = (id, data = {}) => api.post(`/share-links/${id}/duplicate/`, data);
+
 export const getShareLinkDetails = (id) => api.get(`/share-links/${id}/`);
 
 export const getShareLinkViewSessions = (linkId, page = 1) =>

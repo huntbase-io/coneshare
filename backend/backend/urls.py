@@ -21,6 +21,7 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework_simplejwt.views import TokenRefreshView
 
+from backend.hardening_settings import swagger_ui_available
 from core.google_sso_views import GoogleSSOCallbackView, GoogleSSOExchangeView, GoogleSSOStartView
 from core.oauth_views import ConeshareOAuthServerMetadataView, require_oauth_enabled
 from core.views import (CustomTokenObtainPairView, LanguagesView, LogoutView, PublicSettingsView,
@@ -40,9 +41,12 @@ urlpatterns = [
         name='oauth-server-metadata-issuer',
     ),
     path('admin/', admin.site.urls),
-    path('api-auth/', include('rest_framework.urls')),
+    # DRF browsable-API login is an unthrottled password oracle: off unless API_AUTH_ROUTES_ENABLED.
+    *([path('api-auth/', include('rest_framework.urls'))] if settings.API_AUTH_ROUTES_ENABLED else []),
+    # Schema: staff only unless API_DOCS_PUBLIC (SPECTACULAR_SETTINGS['SERVE_PERMISSIONS']).
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
-    path('api/schema/swagger/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
+    *([path('api/schema/swagger/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui')]
+      if swagger_ui_available() else []),
     # path('api/v1/register/', RegisterView.as_view(), name='register'),
     path('api/v1/signup/', SignupRequestView.as_view(), name='signup_request'),
     path('api/v1/signup/verify/', SignupVerifyView.as_view(), name='signup_verify'),

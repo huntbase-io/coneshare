@@ -108,6 +108,9 @@
   },
   "links": {
     "copyLink": "Link kopieren",
+    "duplicateLink": "Link duplizieren",
+    "duplicateSuccess": "Link dupliziert als \"{{name}}\".",
+    "duplicateFailed": "Der Link konnte nicht dupliziert werden.",
     "settingCount_one": "{{count}} Einstellung",
     "settingCount_other": "{{count}} Einstellungen",
     "passwordProtected": "Passwortgeschützt",

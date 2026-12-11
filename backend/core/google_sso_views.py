@@ -8,10 +8,10 @@ from django.http import Http404, HttpResponseRedirect
 from drf_spectacular.utils import extend_schema
 from rest_framework import exceptions, permissions, serializers, status
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from core import google_sso
+from core.throttling import ClientIPScopedRateThrottle
 from core.tokens import ConeshareRefreshToken
 
 logger = logging.getLogger(__name__)
@@ -33,7 +33,7 @@ class _GoogleSSOBaseView(APIView):
     # Anonymous endpoints: never let a stale/invalid bearer token break sign-in.
     authentication_classes: list = []
     permission_classes = [permissions.AllowAny]
-    throttle_classes = [ScopedRateThrottle]
+    throttle_classes = [ClientIPScopedRateThrottle]
     throttle_scope = 'google_sso'
 
     def initial(self, request, *args, **kwargs):

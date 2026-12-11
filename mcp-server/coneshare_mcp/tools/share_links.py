@@ -62,7 +62,7 @@ def register_share_link_tools(mcp: FastMCP) -> None:
                 "only applies when enable_watermark is supported and enabled)"
             ),
         ),
-        allow_download: Optional[bool] = Field(default=True, description="Allow original binary file download"),
+        allow_download: Optional[bool] = Field(default=False, description="Allow original binary file download (default off)"),
         requires_email: Optional[bool] = Field(default=None, description="Require viewer to enter email address before viewing"),
         requires_email_verification: Optional[bool] = Field(default=None, description="Require viewer to verify email via OTP code before viewing"),
         receive_email_notification: Optional[bool] = Field(default=True, description="Send email alert to link owner whenever viewed"),

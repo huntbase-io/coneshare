@@ -64,13 +64,14 @@ CSRF_TRUSTED_ORIGINS = os.environ.get('CSRF_TRUSTED_ORIGINS', SITE_DOMAIN).split
 # Trusted reverse proxies for client IP determination.
 # Forwarding headers (X-Forwarded-For, X-Real-IP) will only be honoured if the
 # immediate connecting peer (REMOTE_ADDR) is in this list.
-# Defaults to loopback and Docker bridge subnets ('127.0.0.1,::1,172.16.0.0/12') so Coneshare
-# works seamlessly out-of-the-box behind host reverse proxies (Host Nginx, Traefik, Caddy).
+# Defaults to loopback only ('127.0.0.1,::1'): the bundled nginx talks to Django over loopback.
+# Add the address of your reverse proxy or tunnel (e.g. the cloudflared container) explicitly;
+# trusting whole Docker bridge ranges lets anything on the host forge client IPs.
 # NOTE: 10.0.0.0/8 and 192.168.0.0/16 are intentionally omitted by default to prevent clients
 # on corporate intranets from being treated as trusted proxies in direct-access deployments.
 # If your reverse proxy or load balancer runs on a separate private subnet or CDN, explicitly
 # configure TRUSTED_PROXIES in app.env (e.g. TRUSTED_PROXIES=127.0.0.1,::1,172.16.0.0/12,10.0.1.5).
-DEFAULT_TRUSTED_PROXIES = '127.0.0.1,::1,172.16.0.0/12'
+DEFAULT_TRUSTED_PROXIES = '127.0.0.1,::1'
 TRUSTED_PROXIES = [
     ip.strip() for ip in os.environ.get('TRUSTED_PROXIES', DEFAULT_TRUSTED_PROXIES).split(',') if ip.strip()
 ]
@@ -711,6 +712,10 @@ def load_local_settings(module):
                 globals()[name] = value
         elif re.search('^[A-Z]', attr):
             globals()[attr] = getattr(module, attr)
+
+# Env-driven security settings (throttling, cookies, HSTS, API surface, secret checks).
+from .hardening_settings import apply as _apply_hardening_settings  # noqa: E402
+_apply_hardening_settings(globals())
 
 try:
     from . import local_settings

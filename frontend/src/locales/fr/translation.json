@@ -108,6 +108,9 @@
   },
   "links": {
     "copyLink": "Copier le lien",
+    "duplicateLink": "Dupliquer le lien",
+    "duplicateSuccess": "Lien dupliqué sous \"{{name}}\".",
+    "duplicateFailed": "Impossible de dupliquer le lien.",
     "settingCount_one": "{{count}} paramètre",
     "settingCount_other": "{{count}} paramètres",
     "passwordProtected": "Protégé par mot de passe",

@@ -54,12 +54,20 @@ class TestGetClientIp:
         )
         assert get_client_ip(request) == '198.51.100.5'
 
-    def test_docker_gateway_trusted_proxy_extracts_client_ip(self, rf):
+    def test_docker_gateway_is_not_trusted_by_default(self, rf):
         """
-        Default TRUSTED_PROXIES includes Docker bridge subnets (172.16.0.0/12).
-        A request arriving from a host reverse proxy over a Docker bridge gateway (172.18.0.1)
-        correctly extracts the real client IP.
+        Default TRUSTED_PROXIES is loopback only: a peer on a Docker bridge gateway
+        (172.18.0.1) cannot set the client IP through X-Forwarded-For.
         """
+        request = rf.get(
+            '/',
+            HTTP_X_FORWARDED_FOR='198.51.100.42',
+            REMOTE_ADDR='172.18.0.1'
+        )
+        assert get_client_ip(request) == '172.18.0.1'
+
+    @override_settings(TRUSTED_PROXIES=['127.0.0.1', '::1', '172.18.0.1'])
+    def test_explicitly_trusted_docker_gateway_extracts_client_ip(self, rf):
         request = rf.get(
             '/',
             HTTP_X_FORWARDED_FOR='198.51.100.42',
@@ -135,7 +143,7 @@ class TestGetClientIp:
 
 
 class TestConfigureNginxRealIp:
-    def test_generates_default_private_network_directives(self, monkeypatch):
+    def test_generates_default_loopback_only_directives(self, monkeypatch):
         ep = _load_entrypoint_module()
         with tempfile.TemporaryDirectory() as tmpdir:
             monkeypatch.setenv("RUNTIME_DIR", tmpdir)
@@ -149,7 +157,8 @@ class TestConfigureNginxRealIp:
             content = open(conf_path).read()
 
             assert "set_real_ip_from 127.0.0.1;" in content
-            assert "set_real_ip_from 172.16.0.0/12;" in content
+            assert "set_real_ip_from ::1;" in content
+            assert "172.16.0.0/12" not in content
             assert "10.0.0.0/8" not in content
             assert "192.168.0.0/16" not in content
             assert "real_ip_header X-Forwarded-For;" in content
@@ -199,6 +208,7 @@ class TestEntrypointProcessLifecycle:
         ep = _load_entrypoint_module()
         monkeypatch.setattr(ep, "change_ugid", MagicMock())
         monkeypatch.setattr(ep, "configure_nginx_real_ip", MagicMock())
+        monkeypatch.setattr(ep, "configure_nginx_hardening_headers", MagicMock())
         monkeypatch.setenv("APP_DIR", "/app")
         monkeypatch.setattr(os, "chdir", MagicMock())
 
@@ -217,6 +227,7 @@ class TestEntrypointProcessLifecycle:
         ep = _load_entrypoint_module()
         monkeypatch.setattr(ep, "change_ugid", MagicMock())
         monkeypatch.setattr(ep, "configure_nginx_real_ip", MagicMock())
+        monkeypatch.setattr(ep, "configure_nginx_hardening_headers", MagicMock())
         monkeypatch.setenv("APP_DIR", "/app")
         monkeypatch.setattr(os, "chdir", MagicMock())
 
@@ -253,3 +264,46 @@ class TestEntrypointProcessLifecycle:
         mock_supervisord.terminate.assert_called_once()
         mock_exit.assert_called_once_with(0)
 
+
+
+class TestConfigureNginxHardeningHeaders:
+    def test_https_site_gets_hsts_csp_and_permissions_policy(self):
+        ep = _load_entrypoint_module()
+        content = ep.build_hardening_headers({"SITE_DOMAIN": "https://data.example.com"})
+        assert 'add_header Strict-Transport-Security "max-age=31536000" always;' in content
+        assert "Content-Security-Policy \"default-src 'self'; script-src 'self';" in content
+        assert "frame-ancestors 'self'" in content
+        assert "Permissions-Policy" in content
+
+    def test_http_site_has_no_hsts_by_default(self):
+        ep = _load_entrypoint_module()
+        content = ep.build_hardening_headers({"SITE_DOMAIN": "http://localhost:8080"})
+        assert "Strict-Transport-Security" not in content
+        assert "Content-Security-Policy" in content
+
+    def test_hsts_options_and_custom_csp(self):
+        ep = _load_entrypoint_module()
+        content = ep.build_hardening_headers({
+            "SECURE_HSTS_SECONDS": "600",
+            "SECURE_HSTS_INCLUDE_SUBDOMAINS": "true",
+            "SECURE_HSTS_PRELOAD": "true",
+            "CONTENT_SECURITY_POLICY": "default-src 'self'; img-src *",
+        })
+        assert 'Strict-Transport-Security "max-age=600; includeSubDomains; preload"' in content
+        assert "Content-Security-Policy \"default-src 'self'; img-src *\"" in content
+
+    def test_csp_can_be_disabled_and_rejects_nginx_injection(self):
+        ep = _load_entrypoint_module()
+        assert "Content-Security-Policy" not in ep.build_hardening_headers({"CONTENT_SECURITY_POLICY": "off"})
+        content = ep.build_hardening_headers({"CONTENT_SECURITY_POLICY": 'x" always; return 200 "pwn'})
+        assert "pwn" not in content
+        assert "Content-Security-Policy \"default-src 'self';" in content
+
+    def test_writes_file_into_runtime_dir(self, monkeypatch):
+        ep = _load_entrypoint_module()
+        with tempfile.TemporaryDirectory() as tmpdir:
+            monkeypatch.setenv("RUNTIME_DIR", tmpdir)
+            monkeypatch.setenv("SITE_DOMAIN", "https://data.example.com")
+            ep.configure_nginx_hardening_headers()
+            content = open(os.path.join(tmpdir, "nginx", "hardening-headers.conf")).read()
+            assert "Strict-Transport-Security" in content
