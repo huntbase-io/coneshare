@@ -63,7 +63,7 @@ export function PasswordForm({ slug, onSuccess, publicMeta = null }) {
             <Button
               type="submit"
               size="lg"
-              className="w-full flex items-center justify-center gap-2 active:scale-[0.98] transition-all bg-gray-900 hover:bg-black text-white dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+              className="w-full flex items-center justify-center gap-2 active:scale-[0.98] transition-all bg-violet-600 hover:bg-violet-700 text-white dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
               disabled={isLoading}
             >
               <span>{isLoading ? t('viewer.verifying') : t('viewer.continue', { defaultValue: 'Continue' })}</span>

@@ -6,6 +6,7 @@ import { APP_DISPLAY_VERSION } from '../lib/constants'
 import { Button } from '../components/ui/Button'
 import { useBranding } from '../contexts/BrandingProvider'
 import { LanguagePicker } from '../components/common/LanguagePicker'
+import { BRAND } from '../brand/brand.config';
 import { safeNextPath } from '../lib/safeNextPath'
 
 const SSO_ERROR_KEYS = {
@@ -244,12 +245,12 @@ function LoginPage() {
           </a>
         </div>
         <div className="flex items-center gap-1.5 text-[11px] text-gray-400/80">
-          <span>
+          {BRAND.showVendorLinks && <span>
             {t('viewer.poweredBy')}{' '}<a href="https://www.coneshare.com/" target="_blank" rel="noopener noreferrer" className="text-gray-900 hover:text-gray-700 dark:text-gray-100 dark:hover:text-gray-300 font-semibold underline transition-colors">Coneshare</a>
-          </span>
+          </span>}
           {APP_DISPLAY_VERSION && (
             <>
-              <span className="text-gray-300 select-none">&bull;</span>
+              {BRAND.showVendorLinks && <span className="text-gray-300 select-none">&bull;</span>}
               <span>{`ver-${APP_DISPLAY_VERSION}`}</span>
             </>
           )}

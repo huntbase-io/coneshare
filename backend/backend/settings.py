@@ -261,7 +261,9 @@ ROOT_URLCONF = 'backend.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        # Optional template override dirs (os.pathsep-separated, relative to BASE_DIR),
+        # e.g. EXTRA_TEMPLATE_DIRS=brand/templates to use the Huntbase email templates.
+        'DIRS': [BASE_DIR / d for d in os.environ.get('EXTRA_TEMPLATE_DIRS', '').split(os.pathsep) if d],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -694,7 +696,7 @@ FLATTEN_WATERMARKED_DOWNLOADS = False
 # Path to the TTF/OTF font file to be used for watermarking.
 # This font should support the characters you intend to display (e.g., CJK for Chinese).
 # You must provide this font file at the specified path.
-WATERMARK_FONT_PATH = '/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc'
+WATERMARK_FONT_PATH = os.environ.get('WATERMARK_FONT_PATH') or '/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc'
 
 def load_local_settings(module):
     """Import any symbols that begin with A-Z. Append to lists any symbols that begin with "EXTRA_".

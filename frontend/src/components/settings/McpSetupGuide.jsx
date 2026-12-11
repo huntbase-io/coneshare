@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Copy, Check, ExternalLink, ShieldAlert, Terminal, FileCode } from "lucide-react";
 import { Button } from "../ui/Button";
+import { BRAND } from '../../brand/brand.config';
 
 export function McpSetupGuide({ rawKey = null }) {
   const { t } = useTranslation();
@@ -204,7 +205,7 @@ export function McpSetupGuide({ rawKey = null }) {
 
       {/* Skill Integration Footer */}
       <div className="pt-2 border-t border-gray-200 dark:border-gray-700 text-xs">
-        <a
+        {BRAND.showVendorLinks && <a
           href="https://www.coneshare.com/agents"
           target="_blank"
           rel="noopener noreferrer"
@@ -214,7 +215,7 @@ export function McpSetupGuide({ rawKey = null }) {
             {t("settings.mcpSkillInstall", "Install the coneshare-it skill for automated uploading, link sharing, and dataroom workflows.")}
           </span>
           <ExternalLink className="h-3 w-3 shrink-0 opacity-70" />
-        </a>
+        </a>}
       </div>
     </div>
   );

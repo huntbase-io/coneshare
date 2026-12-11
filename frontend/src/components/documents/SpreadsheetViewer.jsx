@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Search, AlertTriangle, FileSpreadsheet, Loader2, ChevronUp, ChevronDown, X } from 'lucide-react';
 import axios from 'axios';
 import { recordPageView } from '../../services/api';
+import { BRAND } from '../../brand/brand.config';
 
 /**
  * Generates an SVG watermark pattern matching PdfJsViewer / PreviewViewer style.
@@ -15,7 +16,7 @@ function buildWatermarkSvg(text) {
     .replace(/"/g, '&quot;');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="340" height="180" viewBox="0 0 340 180">
     <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle"
-      transform="rotate(-25 170 90)" fill="#000000" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+      transform="rotate(-25 170 90)" fill="${BRAND.watermarkColor}" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
       font-size="14" font-weight="500" letter-spacing="0.5">${safe}</text>
   </svg>`;
 }

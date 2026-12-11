@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { authService } from '../services/authService'
 import { extractApiErrorMessage } from '../lib/apiErrors'
 import { useBranding } from '../contexts/BrandingProvider'
+import { BRAND } from '../brand/brand.config';
 
 export function SignupVerifyPage() {
   const navigate = useNavigate()
@@ -111,7 +112,7 @@ export function SignupVerifyPage() {
               Privacy Policy
             </a>
           </div>
-          <div className="text-[11px] text-gray-400/80">
+          <div hidden={!BRAND.showVendorLinks} className="text-[11px] text-gray-400/80">
             Powered by <a href="https://www.coneshare.com/" target="_blank" rel="noopener noreferrer" className="text-gray-900 hover:text-gray-700 dark:text-gray-100 dark:hover:text-gray-300 font-semibold underline transition-colors">Coneshare</a>
           </div>
         </div>
