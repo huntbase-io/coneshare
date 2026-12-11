@@ -1399,7 +1399,7 @@ export function DataroomViewer({ data, slug, viewId, publicMeta }) {
               <DataroomDefaultHeroBanner
                 dataroomName={scopeData?.name || ''}
                 dataroomId={slug || scopeData?.id}
-                description={scopeData?.description}
+                description={scopeData?.description || BRAND.welcomeText}
                 updatedAt={scopeData?.updated_at || data?.updated_at || data?.dataroom_context?.updated_at || data?.created_at}
                 isWatermarked={isWatermarked}
                 isNdaProtected={isNdaProtected}

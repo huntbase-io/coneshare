@@ -29,6 +29,7 @@ vi.mock('../brand/brand.config', async (importOriginal) => {
       showViewerPoweredBy: true,
       bandLogoUrl: null,
       watermarkColor: '#000000',
+      welcomeText: undefined,
     },
   };
 });

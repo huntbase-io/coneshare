@@ -15,6 +15,8 @@ export const BRAND = {
   // Upstream shows a "Powered by Coneshare" pill on viewer pages. The MIT
   // licence does not require it; the console sign-in page keeps the credit.
   showViewerPoweredBy: false,
+  // Shown under the room name in the default data room hero.
+  welcomeText: 'Welcome to Huntbase. Everything in this room is confidential.',
   // Client-side watermark overlay colour (server-side: WATERMARK_COLOR env).
   watermarkColor: '#7f34fa',
   // When set, the viewer and access-gate headers become one Ink band carrying
