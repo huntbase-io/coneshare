@@ -18,6 +18,7 @@ import { useLinkClickTracking } from '../../hooks/useLinkClickTracking';
 import { PdfPage } from './PdfPage';
 import { Skeleton } from '../ui/Skeleton';
 import { isSafeUrl } from '../../lib/utils';
+import { BRAND } from '../../brand/brand.config';
 
 export const PdfJsViewer = forwardRef(({
   pdfUrl,
@@ -361,7 +362,7 @@ function buildWatermarkSvg(text) {
       font-size="14"
       font-weight="500"
       letter-spacing="0.5"
-      fill="#000000"
+      fill="${BRAND.watermarkColor}"
       text-anchor="middle"
       dominant-baseline="middle"
       transform="rotate(-25 170 90)"

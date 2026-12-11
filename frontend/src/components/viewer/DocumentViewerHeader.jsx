@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../ui/Button';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/Avatar';
 import { LanguagePicker } from '../common/LanguagePicker';
+import { BRAND } from '../../brand/brand.config';
 
 function getInitials(name = '') {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -37,7 +38,7 @@ export function DocumentViewerHeader({
   const resolvedDownloadLabel = downloadAllButtonLabel ?? t('viewer.downloadAll');
 
   return (
-    <header className="flex h-14 flex-shrink-0 items-center justify-between border-b border-gray-200/80 bg-white px-3 sm:px-6 shadow-xs z-20">
+    <header data-brand-band={BRAND.bandLogoUrl ? '' : undefined} className="flex h-14 flex-shrink-0 items-center justify-between border-b border-gray-200/80 bg-white px-3 sm:px-6 shadow-xs z-20">
       {/* Left: Brand Logo */}
       <div className="flex items-center gap-3 min-w-0">
         <a
@@ -47,10 +48,10 @@ export function DocumentViewerHeader({
           className="flex items-center gap-2 rounded-md font-semibold hover:opacity-80 transition-opacity"
           style={{ color: 'var(--viewer-primary, #111827)' }}
         >
-          {brandLogoUrl && (
-            <img src={brandLogoUrl} alt={`${brandName} logo`} className="h-6 w-6 object-contain" />
+          {(BRAND.bandLogoUrl || brandLogoUrl) && (
+            <img src={BRAND.bandLogoUrl || brandLogoUrl} alt={`${brandName} logo`} data-brand-logo="" className="h-6 w-auto max-w-[160px] object-contain" />
           )}
-          <span className="truncate max-w-[120px] sm:max-w-[200px] text-sm sm:text-base">{brandName}</span>
+          <span data-brand-name="" className="truncate max-w-[120px] sm:max-w-[200px] text-sm sm:text-base">{brandName}</span>
         </a>
       </div>
 

@@ -1,3 +1,5 @@
+import { brandTailwindTheme } from "./src/brand/brand.config.js";
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: "class",
@@ -38,7 +40,9 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        ...brandTailwindTheme.colors,
       },
+      fontFamily: brandTailwindTheme.fontFamily,
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",

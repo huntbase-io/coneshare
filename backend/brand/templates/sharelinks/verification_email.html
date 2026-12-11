@@ -1,0 +1,11 @@
+{% extends "brand/email_base.html" %}
+{% block title %}Verify your email to open {{ target_name }}{% endblock %}
+{% block content %}
+<p style="margin:0 0 12px 0;font-size:20px;font-weight:600;letter-spacing:-0.012em;">Verify your email</p>
+<p style="margin:0 0 4px 0;">Open the link below to view <strong>{{ target_name }}</strong>.</p>
+{% include "brand/email_button.html" with url=access_url label="Open the data room" %}
+<p style="margin:0 0 8px 0;font-size:14px;color:#4a4560;">If the button doesn't work, copy this link into your browser:</p>
+<p style="margin:0 0 16px 0;font-size:14px;word-break:break-all;"><a href="{{ access_url }}" style="color:#6f2cdc;">{{ access_url }}</a></p>
+<p style="margin:0 0 16px 0;font-size:14px;color:#5f5a75;">The link expires in 15 minutes. Everything in this room is confidential.</p>
+{% endblock %}
+{% block footer %}You are receiving this because someone entered your email to open a Huntbase data room. If that wasn't you, ignore this email.<br>Huntbase Ltd · huntbase.io{% endblock %}

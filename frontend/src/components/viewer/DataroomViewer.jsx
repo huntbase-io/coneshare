@@ -55,6 +55,7 @@ import {
 import { DATAROOM_VIEWER_PAGE_SIZE } from '../../constants/pagination';
 import { useBranding } from '../../contexts/BrandingProvider';
 import { LanguagePicker } from '../common/LanguagePicker';
+import { BRAND } from '../../brand/brand.config';
 
 const PREVIEW_POLL_INTERVAL_MS = 3000;
 
@@ -279,7 +280,7 @@ export function DataroomViewer({ data, slug, viewId, publicMeta }) {
   const [rootItems, setRootItems] = useState([]);
   const [isRootLoading, setIsRootLoading] = useState(false);
   const [isDownloadingAll, setIsDownloadingAll] = useState(false);
-  const [isPoweredByDismissed, setIsPoweredByDismissed] = useState(false);
+  const [isPoweredByDismissed, setIsPoweredByDismissed] = useState(!BRAND.showVendorLinks);
   const [qnaContext, setQnaContext] = useState(null);
   const [currentScopeQnaThreadCount, setCurrentScopeQnaThreadCount] = useState(0);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
@@ -914,9 +915,9 @@ export function DataroomViewer({ data, slug, viewId, publicMeta }) {
   };
 
   const themeStyle = {
-    '--viewer-primary': scopeData.brand_primary_color || '#111827',
-    '--viewer-secondary': scopeData.brand_secondary_color || '#4b5563',
-    '--viewer-accent': scopeData.brand_accent_color || '#1f2937',
+    '--viewer-primary': scopeData.brand_primary_color || BRAND.viewerTheme?.primary || '#111827',
+    '--viewer-secondary': scopeData.brand_secondary_color || BRAND.viewerTheme?.secondary || '#4b5563',
+    '--viewer-accent': scopeData.brand_accent_color || BRAND.viewerTheme?.accent || '#1f2937',
   };
 
   const isDocActive = showDocumentViewer;
@@ -1058,6 +1059,7 @@ export function DataroomViewer({ data, slug, viewId, publicMeta }) {
     <div
       className={`relative flex h-screen w-screen flex-col bg-gray-50 transition-[padding] duration-200 ${isQnaEnabled && qnaContext ? 'lg:pr-[34rem] xl:pr-[38rem]' : ''}`}
       style={themeStyle}
+      data-viewer-theme=""
     >
       <DocumentViewerHeader
         documentName={scopeData.name}
@@ -1398,7 +1400,7 @@ export function DataroomViewer({ data, slug, viewId, publicMeta }) {
               <DataroomDefaultHeroBanner
                 dataroomName={scopeData?.name || ''}
                 dataroomId={slug || scopeData?.id}
-                description={scopeData?.description}
+                description={scopeData?.description || BRAND.welcomeText}
                 updatedAt={scopeData?.updated_at || data?.updated_at || data?.dataroom_context?.updated_at || data?.created_at}
                 isWatermarked={isWatermarked}
                 isNdaProtected={isNdaProtected}

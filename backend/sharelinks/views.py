@@ -329,7 +329,9 @@ def _dispatch_automation_event(share_link, event_type: str, extra_payload=None, 
 # WATERMARK_FONT_FILE = "DejaVuSans.ttf" # This is replaced by settings.WATERMARK_FONT_PATH
 WATERMARK_MIN_FONT_SIZE = 12
 WATERMARK_FONT_SIZE_RATIO = 40
-WATERMARK_FILL_COLOR = (0, 0, 0, 60)
+# Watermark colour as #rrggbb, e.g. WATERMARK_COLOR=#7f34fa (default black).
+WATERMARK_COLOR = os.environ.get('WATERMARK_COLOR') or '#000000'
+WATERMARK_FILL_COLOR = (*bytes.fromhex(WATERMARK_COLOR.lstrip('#')[:6]), 60)
 WATERMARK_ROTATION_ANGLE = 45
 WATERMARK_JPEG_QUALITY = 90
 # WATERMARK_PDF_FONT = "Helvetica" # This is replaced by settings.WATERMARK_FONT_PATH
@@ -2864,7 +2866,7 @@ def _generate_watermarked_pdf(document, primary_version, watermark_text, request
         # --- Create the actual watermark page ---
         p = canvas.Canvas(watermark_buffer, pagesize=(page_width, page_height))
         p.setFont(font_name, font_size)
-        p.setFillColor(colors.black, alpha=WATERMARK_PDF_ALPHA)
+        p.setFillColor(colors.HexColor(WATERMARK_COLOR), alpha=WATERMARK_PDF_ALPHA)
 
         # Draw rotated text at each grid position
         for x in grid_params['x_range']:

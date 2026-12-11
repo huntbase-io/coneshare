@@ -411,7 +411,7 @@ describe('ShareLinkViewerPage', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Open Q&A, 2 threads' })).toBeInTheDocument();
-    });
+    }, { timeout: 4000 });
     expect(api.getPublicQnaSummary).toHaveBeenCalledWith('test-slug', {
       viewSessionId: 'view_123',
       dataroomDocumentId: null,

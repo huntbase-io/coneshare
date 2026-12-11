@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBranding } from '../../contexts/BrandingProvider';
 import { LanguagePicker } from '../common/LanguagePicker';
 import { cn, isSafeUrl } from '../../lib/utils';
 import { AccessOwnerCard } from './AccessOwnerCard';
+import { BRAND } from '../../brand/brand.config';
 
 export function GateLayout({
   children,
@@ -15,23 +17,27 @@ export function GateLayout({
   const { t } = useTranslation();
   const { brandName, brandLogoUrl, brandWebsiteUrl, termsUrl, privacyPolicyUrl } = useBranding();
 
-  const displayBrandName = brandName || 'Coneshare';
+  const displayBrandName = brandName || BRAND.name;
   const rawLogoUrl = publicMeta?.resolved_brand_logo_url || brandLogoUrl;
   const resolvedLogoUrl = rawLogoUrl && isSafeUrl(rawLogoUrl) ? rawLogoUrl : null;
+  // A wide logo (a horizontal lockup) already carries the name: show it at
+  // full width instead of squeezing it into the square slot.
+  const [isWideLogo, setIsWideLogo] = useState(false);
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-950 dark:bg-zinc-950 dark:text-zinc-50 flex flex-col justify-between relative selection:bg-slate-900 selection:text-white">
+    <div data-brand-gate={BRAND.bandLogoUrl ? '' : undefined} className="min-h-screen bg-gray-50 text-gray-950 dark:bg-zinc-950 dark:text-zinc-50 flex flex-col justify-between relative selection:bg-slate-900 selection:text-white">
       {/* Radial Dot Grid Pattern Header Overlay */}
       <div className="absolute inset-x-0 top-0 h-96 pointer-events-none gate-dot-pattern [mask-image:radial-gradient(ellipse_60%_70%_at_50%_0%,#000_70%,transparent_100%)]" />
 
       {/* Top Minimal Utility Bar */}
-      <header className="relative z-10 w-full px-6 py-4 flex items-center justify-between border-b border-gray-200/60 dark:border-zinc-800/80 bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md">
+      <header data-brand-band={BRAND.bandLogoUrl ? '' : undefined} className="relative z-10 w-full px-6 py-4 flex items-center justify-between border-b border-gray-200/60 dark:border-zinc-800/80 bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md">
         <div className="flex items-center gap-2.5">
-          {resolvedLogoUrl ? (
+          {BRAND.bandLogoUrl || resolvedLogoUrl ? (
             <img
-              src={resolvedLogoUrl}
+              src={BRAND.bandLogoUrl || resolvedLogoUrl}
               alt=""
               aria-hidden="true"
+              data-brand-logo=""
               className="h-7 w-7 object-contain rounded-md"
             />
           ) : (
@@ -43,7 +49,7 @@ export function GateLayout({
               </svg>
             </div>
           )}
-          <span className="font-semibold text-sm tracking-tight text-gray-900 dark:text-white">
+          <span data-brand-name="" className="font-semibold text-sm tracking-tight text-gray-900 dark:text-white">
             {displayBrandName}
           </span>
         </div>
@@ -73,7 +79,10 @@ export function GateLayout({
                         brandName: displayBrandName,
                         defaultValue: `${displayBrandName} Logo`,
                       })}
-                      className="w-8 h-8 rounded-lg object-contain bg-white p-0.5 border border-gray-200 dark:border-zinc-700 shadow-sm shrink-0"
+                      onLoad={(e) => setIsWideLogo(e.currentTarget.naturalWidth > 2 * e.currentTarget.naturalHeight)}
+                      className={isWideLogo
+                        ? 'h-8 w-auto max-w-[12rem] object-contain shrink-0'
+                        : 'w-8 h-8 rounded-lg object-contain bg-white p-0.5 border border-gray-200 dark:border-zinc-700 shadow-sm shrink-0'}
                     />
                   ) : (
                     <div className="w-8 h-8 rounded-lg bg-gray-950 dark:bg-zinc-800 flex items-center justify-center text-white font-semibold text-sm shadow-sm ring-2 ring-gray-100 dark:ring-zinc-700 shrink-0">
@@ -81,9 +90,11 @@ export function GateLayout({
                     </div>
                   )}
                   <div className="min-w-0">
-                    <span className="text-sm font-semibold text-gray-900 dark:text-white truncate block">
-                      {displayBrandName}
-                    </span>
+                    {!isWideLogo && (
+                      <span className="text-sm font-semibold text-gray-900 dark:text-white truncate block">
+                        {displayBrandName}
+                      </span>
+                    )}
                     <p className="text-[11px] text-gray-500 dark:text-zinc-400 truncate">
                       {t('viewer.secureFileShare', { defaultValue: 'Secure File Share' })}
                     </p>
@@ -138,7 +149,7 @@ export function GateLayout({
                 {t('auth.privacy')}
               </a>
             </div>
-            <div className="flex items-center justify-center gap-1.5 text-[11px] text-gray-400 dark:text-zinc-500">
+            {BRAND.showVendorLinks && <div className="flex items-center justify-center gap-1.5 text-[11px] text-gray-400 dark:text-zinc-500">
               <span>
                 {t('viewer.poweredBy')}{' '}
                 <a
@@ -150,7 +161,7 @@ export function GateLayout({
                   Coneshare
                 </a>
               </span>
-            </div>
+            </div>}
           </div>
         </div>
       </main>

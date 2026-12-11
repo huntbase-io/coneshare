@@ -1,0 +1,8 @@
+{% extends "brand/email_base.html" %}
+{% block title %}Verify your account{% endblock %}
+{% block content %}
+<p style="margin:0 0 12px 0;font-size:20px;font-weight:600;letter-spacing:-0.012em;">Verify your account</p>
+<p style="margin:0;">Verify your email to activate your Huntbase data room account.</p>
+{% include "brand/email_button.html" with url=verify_url label="Verify account" %}
+<p style="margin:0 0 16px 0;font-size:14px;color:#5f5a75;">If you didn't ask for this, ignore this email.</p>
+{% endblock %}
