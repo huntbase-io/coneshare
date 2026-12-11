@@ -95,7 +95,7 @@ def get_client_ip(request):
     if not remote_addr:
         return None
 
-    default_proxies = ['127.0.0.1', '::1', '172.16.0.0/12']
+    default_proxies = ['127.0.0.1', '::1']
     trusted_proxies = getattr(settings, 'TRUSTED_PROXIES', default_proxies)
     if trusted_proxies is None:
         trusted_proxies = default_proxies
