@@ -1,0 +1,76 @@
+// Huntbase brand configuration for this fork.
+//
+// Everything brand-specific lives under src/brand/ (and public/brand/) so that
+// merging upstream Coneshare stays cheap. Upstream files only read from here.
+// Colour values are the Huntbase brand tokens v1.7 (brand.huntbase.io).
+
+export const BRAND = {
+  // Default product name and assets, used until the organisation sets its own
+  // brand in Settings > Branding (those settings still win).
+  name: 'Huntbase',
+  logoUrl: '/brand/huntbase-mark-ink.svg',
+  faviconUrl: '/brand/favicon.svg',
+  termsUrl: 'https://www.huntbase.io/legal/terms',
+  privacyPolicyUrl: 'https://www.huntbase.io/legal/privacy',
+  // Upstream shows a "Powered by Coneshare" pill on viewer pages. The MIT
+  // licence does not require it; the console sign-in page keeps the credit.
+  showViewerPoweredBy: false,
+  // When set, the viewer and access-gate headers become one Ink band carrying
+  // this lockup (styled in brand.css). Set to null for upstream headers.
+  bandLogoUrl: '/brand/huntbase-lockup-white.svg',
+};
+
+// Ink-based neutral scale. 50, 200, 300, 500, 600 and 900 are brand tokens
+// (paper-deep, rule, rule-strong, ink-subtle, ink-muted, ink); the other steps
+// are interpolated between them so stock Tailwind greys never render.
+const ink = {
+  50: '#f4f1fa',
+  100: '#edeaf5',
+  200: '#e6e2f0',
+  300: '#c9c2dc',
+  400: '#8c86a3',
+  500: '#5f5a75',
+  600: '#4a4560',
+  700: '#36314f',
+  800: '#241f3d',
+  900: '#14112b',
+  950: '#0c0a1d',
+};
+
+// Violet scale. 100/200, 300, 500, 600 and 900 are brand tokens. Tailwind's
+// "600 button, 700 hover" convention maps to Violet 500 / Violet 600.
+const violet = {
+  50: '#f7f1ff',
+  100: '#efe3fe',
+  200: '#efe3fe',
+  300: '#dfc8fe',
+  400: '#a774fc',
+  500: '#7f34fa',
+  600: '#7f34fa',
+  700: '#6f2cdc',
+  800: '#55209f',
+  900: '#3d157e',
+  950: '#2a0e58',
+};
+
+// Tailwind theme extension, merged in tailwind.config.js.
+export const brandTailwindTheme = {
+  colors: {
+    gray: ink,
+    slate: ink,
+    zinc: ink,
+    neutral: ink,
+    stone: ink,
+    indigo: violet,
+    blue: violet,
+    violet,
+    purple: violet,
+    black: ink[900],
+    paper: '#fcfbfe',
+    ink: ink[900],
+  },
+  fontFamily: {
+    sans: ['Geist', 'system-ui', '-apple-system', '"Segoe UI"', 'sans-serif'],
+    mono: ['"Geist Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+  },
+};

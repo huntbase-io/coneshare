@@ -1,0 +1,143 @@
+/* Huntbase brand layer for this fork. Imported after index.css in main.jsx.
+   Tokens: Huntbase brand v1.7 (brand.huntbase.io, kit/tokens/tokens.css). */
+
+@font-face {
+  font-family: 'Geist';
+  src: url('./fonts/Geist-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist';
+  src: url('./fonts/Geist-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist';
+  src: url('./fonts/Geist-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist';
+  src: url('./fonts/Geist-Bold.ttf') format('truetype');
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('./fonts/GeistMono-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('./fonts/GeistMono-Medium.ttf') format('truetype');
+  font-weight: 500 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Brand tokens, as in the kit. */
+  --paper: #fcfbfe;
+  --ink: #14112b;
+  --primary-500: #7f34fa;
+  --primary-600: #6f2cdc;
+  --primary-300: #dfc8fe;
+  --primary-200: #efe3fe;
+  --ink-muted: #4a4560;
+  --ink-subtle: #5f5a75;
+  --rule: #e6e2f0;
+  --rule-strong: #c9c2dc;
+  --paper-deep: #f4f1fa;
+
+  /* shadcn/ui variables (HSL triplets) mapped onto the tokens. */
+  --background: 260 60% 99%; /* Paper */
+  --foreground: 246.9 43.3% 11.8%; /* Ink */
+  --card: 0 0% 100%;
+  --card-foreground: 246.9 43.3% 11.8%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 246.9 43.3% 11.8%;
+  --primary: 262.7 95.2% 59.2%; /* Violet 500 */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 260 47.4% 96.3%; /* Paper deep */
+  --secondary-foreground: 246.9 43.3% 11.8%;
+  --muted: 260 47.4% 96.3%;
+  --muted-foreground: 251.1 13% 40.6%; /* Ink subtle */
+  --accent: 260 47.4% 96.3%;
+  --accent-foreground: 246.9 43.3% 11.8%;
+  --destructive: 357.5 100% 38%; /* Error ink */
+  --destructive-foreground: 0 0% 100%;
+  --border: 257.1 31.8% 91.4%; /* Rule */
+  --input: 256.2 27.1% 81.2%; /* Rule strong */
+  --ring: 262.7 95.2% 59.2%; /* Violet 500 focus ring */
+  --radius: 0.5rem;
+}
+
+body {
+  font-family: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-feature-settings: normal;
+}
+
+.text-layer span::selection {
+  background: rgba(127, 52, 250, 0.3);
+}
+
+/* No gradients or glows: drop the shimmer on the top progress bar. */
+.nav-progress-shimmer::after {
+  display: none;
+}
+
+/* The one Ink band: viewer and access-gate headers carry the white lockup. */
+[data-brand-band] {
+  background-color: var(--ink) !important;
+  border-color: var(--ink) !important;
+  backdrop-filter: none !important;
+  color: #fff;
+}
+[data-brand-band] a,
+[data-brand-band] h1 {
+  color: #fff !important;
+}
+[data-brand-band] [data-brand-logo] {
+  height: 22px;
+  width: auto;
+  max-width: 160px;
+  border-radius: 0;
+}
+[data-brand-band] [data-brand-name] {
+  display: none;
+}
+[data-brand-band] .bg-gray-50,
+[data-brand-band] .bg-gray-100 {
+  background-color: transparent !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+[data-brand-band] .text-gray-500,
+[data-brand-band] .text-gray-600,
+[data-brand-band] .text-gray-700 {
+  color: var(--primary-300) !important;
+}
+[data-brand-band] button {
+  color: #fff;
+  background-color: transparent;
+  border-color: rgba(255, 255, 255, 0.32);
+}
+[data-brand-band] button:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Access gate: Paper page, no blur or dot-grid wash behind the card. */
+[data-brand-gate] {
+  background-color: var(--paper) !important;
+}
+[data-brand-gate] .gate-dot-pattern {
+  display: none;
+}
