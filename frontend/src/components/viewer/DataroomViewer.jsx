@@ -55,6 +55,7 @@ import {
 import { DATAROOM_VIEWER_PAGE_SIZE } from '../../constants/pagination';
 import { useBranding } from '../../contexts/BrandingProvider';
 import { LanguagePicker } from '../common/LanguagePicker';
+import { BRAND } from '../../brand/brand.config';
 
 const PREVIEW_POLL_INTERVAL_MS = 3000;
 
@@ -279,7 +280,7 @@ export function DataroomViewer({ data, slug, viewId, publicMeta }) {
   const [rootItems, setRootItems] = useState([]);
   const [isRootLoading, setIsRootLoading] = useState(false);
   const [isDownloadingAll, setIsDownloadingAll] = useState(false);
-  const [isPoweredByDismissed, setIsPoweredByDismissed] = useState(false);
+  const [isPoweredByDismissed, setIsPoweredByDismissed] = useState(!BRAND.showViewerPoweredBy);
   const [qnaContext, setQnaContext] = useState(null);
   const [currentScopeQnaThreadCount, setCurrentScopeQnaThreadCount] = useState(0);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {

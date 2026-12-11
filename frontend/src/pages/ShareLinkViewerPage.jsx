@@ -37,6 +37,7 @@ import { useBranding } from '../contexts/BrandingProvider';
 import { LanguagePicker } from '../components/common/LanguagePicker';
 import { useTranslation } from 'react-i18next';
 import { getLocalizedErrorMessage } from '../utils/errorTranslator';
+import { BRAND } from '../brand/brand.config';
 
 const PREVIEW_POLL_INTERVAL_MS = 3000;
 
@@ -161,7 +162,7 @@ export function ShareLinkViewerPage() {
   const { brandName, brandLogoUrl, brandWebsiteUrl } = useBranding();
 
   const [showPreviewBanner, setShowPreviewBanner] = useState(true);
-  const [isPoweredByDismissed, setIsPoweredByDismissed] = useState(false);
+  const [isPoweredByDismissed, setIsPoweredByDismissed] = useState(!BRAND.showViewerPoweredBy);
   const [viewData, setViewData] = useState(null);
   const [publicMeta, setPublicMeta] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
