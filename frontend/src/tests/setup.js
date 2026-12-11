@@ -12,3 +12,22 @@ const ResizeObserverMock = vi.fn(function () {
 
 vi.stubGlobal('ResizeObserver', ResizeObserverMock);
 vi.stubGlobal('DOMMatrix', class DOMMatrix {});
+
+// Huntbase fork: upstream tests assert upstream branding, so run them with the
+// brand layer switched off. src/tests/brand/brand.test.jsx covers it switched on.
+vi.mock('../brand/brand.config', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    BRAND: {
+      ...actual.BRAND,
+      name: 'Coneshare',
+      logoUrl: '/logo.svg',
+      faviconUrl: null,
+      termsUrl: 'https://www.coneshare.com/terms',
+      privacyPolicyUrl: 'https://www.coneshare.com/privacy-policy',
+      showViewerPoweredBy: true,
+      bandLogoUrl: null,
+    },
+  };
+});
