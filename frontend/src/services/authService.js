@@ -43,6 +43,14 @@ const verifySignup = async ({ uid, token }) => {
   return response.data;
 };
 
+// Completes "Sign in with Google": the server set a one-time, HttpOnly hand-off
+// cookie on the callback; exchanging it returns the normal JWT pair.
+const completeGoogleSignIn = async () => {
+  const response = await api.post('/auth/google/exchange/', null, { withCredentials: true });
+  storeTokens(response.data);
+  return response.data;
+};
+
 const getPublicSettings = async () => {
   const response = await api.get('/public/settings/', { skipProgressBar: true });
   return response.data;
@@ -55,4 +63,5 @@ export const authService = {
   requestSignup,
   verifySignup,
   getPublicSettings,
+  completeGoogleSignIn,
 };

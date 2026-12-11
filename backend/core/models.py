@@ -166,6 +166,11 @@ class LoginActivity(BaseModel):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='login_activities')
     ip_address = models.GenericIPAddressField(null=True, blank=True)
     user_agent = models.CharField(max_length=255, blank=True)
+    method = models.CharField(
+        max_length=20,
+        default='password',
+        help_text='How the user authenticated, e.g. "password" or "google".',
+    )
 
     class Meta:
         ordering = ['-created_at']
@@ -174,6 +179,33 @@ class LoginActivity(BaseModel):
 
     def __str__(self):
         return f"{self.user.email} logged in at {self.created_at}"
+
+
+class ExternalIdentity(BaseModel):
+    """
+    Binds a console user to an identity at an external provider (e.g. the
+    Google account `sub`). The first successful sign-in creates the binding;
+    later sign-ins for the same email with a different subject are refused, so
+    a recycled or re-created mailbox cannot inherit an existing account.
+    """
+    PROVIDER_GOOGLE = 'google'
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='external_identities')
+    provider = models.CharField(max_length=32)
+    subject = models.CharField(max_length=255)
+    email = models.EmailField(blank=True)
+    last_login_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['provider', 'subject'], name='uniq_external_identity_subject'),
+            models.UniqueConstraint(fields=['provider', 'user'], name='uniq_external_identity_user'),
+        ]
+        verbose_name = "External Identity"
+        verbose_name_plural = "External Identities"
+
+    def __str__(self):
+        return f"{self.provider}:{self.subject} -> {self.user_id}"
 
 
 class AppConfiguration(models.Model):

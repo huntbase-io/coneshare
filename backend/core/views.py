@@ -32,6 +32,8 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 
 from core.models import APIKey, Organization, UserGroup
 from core.authentication import generate_raw_api_key
+from core.google_sso import get_config as get_google_sso_config
+from core.google_sso import password_login_disabled
 from core.i18n_utils import resolve_email_language
 from core.permissions import APIKeyTierPermission, IsAdmin, OAuth2ScopePermission
 from core.services import blacklist_all_user_tokens, get_dynamic_setting
@@ -117,6 +119,14 @@ class CustomTokenObtainPairView(TokenObtainPairView):
     permission_classes = [permissions.AllowAny]
 
     def post(self, request, *args, **kwargs):
+        if password_login_disabled():
+            # Refuse before checking credentials: no password oracle, no brute-force
+            # surface. Break-glass: unset GOOGLE_SSO_DISABLE_PASSWORD_LOGIN and restart.
+            return Response(
+                {"detail": _("Password sign-in is disabled. Use Sign in with Google."),
+                 "code": "password_login_disabled"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         serializer = self.get_serializer(data=request.data)
 
         try:
@@ -124,7 +134,8 @@ class CustomTokenObtainPairView(TokenObtainPairView):
         except TokenError as e:
             raise InvalidToken(e.args[0])
 
-        user_logged_in.send(sender=serializer.user.__class__, request=request, user=serializer.user)
+        user_logged_in.send(sender=serializer.user.__class__, request=request, user=serializer.user,
+                            login_method='password')
 
         return Response(serializer.validated_data, status=status.HTTP_200_OK)
 
@@ -156,7 +167,7 @@ class SignupRequestView(APIView):
         responses={202: SignupRequestAcceptedSerializer, 400: dict, 403: dict},
     )
     def post(self, request):
-        if not get_dynamic_setting('ENABLE_PUBLIC_SIGNUP'):
+        if not get_dynamic_setting('ENABLE_PUBLIC_SIGNUP') or password_login_disabled():
             return Response({"detail": _("Public signup is disabled.")}, status=status.HTTP_403_FORBIDDEN)
 
         serializer = SignupRequestSerializer(data=request.data)
@@ -233,7 +244,7 @@ class SignupVerifyView(APIView):
         responses={200: SignupVerifyResponseSerializer, 400: dict, 403: dict},
     )
     def post(self, request):
-        if not get_dynamic_setting('ENABLE_PUBLIC_SIGNUP'):
+        if not get_dynamic_setting('ENABLE_PUBLIC_SIGNUP') or password_login_disabled():
             return Response({"detail": _("Public signup is disabled.")}, status=status.HTTP_403_FORBIDDEN)
 
         serializer = SignupVerifySerializer(data=request.data)
@@ -335,6 +346,9 @@ class PublicSettingsView(APIView):
         brand_website_url = serializers.CharField(allow_null=True)
         terms_url = serializers.CharField(allow_null=True, required=False)
         privacy_policy_url = serializers.CharField(allow_null=True, required=False)
+        google_sso_enabled = serializers.BooleanField()
+        google_sso_test_provider = serializers.BooleanField()
+        password_login_disabled = serializers.BooleanField()
 
     @extend_schema(responses={200: PublicSettingsResponseSerializer})
     def get(self, request):
@@ -350,13 +364,18 @@ class PublicSettingsView(APIView):
         if org and org.brand_logo and hasattr(org.brand_logo, 'url'):
             brand_logo_url = urljoin(settings.SITE_DOMAIN, org.brand_logo.url)
 
+        sso_config = get_google_sso_config()
+        no_password = bool(sso_config and sso_config.disable_password_login)
         return Response({
-            'enable_public_signup': get_dynamic_setting('ENABLE_PUBLIC_SIGNUP'),
+            'enable_public_signup': bool(get_dynamic_setting('ENABLE_PUBLIC_SIGNUP')) and not no_password,
             'brand_name': brand_name,
             'brand_logo_url': brand_logo_url,
             'brand_website_url': brand_website_url,
             'terms_url': terms_url,
             'privacy_policy_url': privacy_policy_url,
+            'google_sso_enabled': sso_config is not None,
+            'google_sso_test_provider': bool(sso_config and sso_config.test_provider),
+            'password_login_disabled': no_password,
         }, status=status.HTTP_200_OK)
 
 
