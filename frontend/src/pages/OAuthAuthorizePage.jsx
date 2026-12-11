@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AlertCircle, AlertTriangle, CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { useBranding } from '../contexts/BrandingProvider';
+import { BRAND } from '../brand/brand.config';
 import { oauthService } from '../services/oauthService';
 import { getLocalizedErrorMessage } from '../utils/errorTranslator';
 
@@ -25,7 +26,7 @@ export function OAuthAuthorizePage({
   const [searchParams] = useSearchParams();
   const { t } = useTranslation();
   const branding = useBranding();
-  const brandName = branding?.brandName || 'Coneshare';
+  const brandName = branding?.brandName || BRAND.name;
   const brandLogoUrl = branding?.brandLogoUrl;
 
   const oauthParamsKey = searchParams.toString();

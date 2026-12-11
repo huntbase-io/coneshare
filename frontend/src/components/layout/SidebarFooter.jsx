@@ -14,6 +14,7 @@ import {
   WHATS_NEW,
   getWhatsNewUrl,
 } from "../../lib/constants";
+import { BRAND } from '../../brand/brand.config';
 
 function readWhatsNewDismissed() {
   try {
@@ -51,7 +52,7 @@ function SidebarFooter({ displayVersion = SIDEBAR_DISPLAY_VERSION } = {}) {
 
   return (
     <div className="mt-auto flex flex-col gap-4 p-2">
-      {user && !isCollapsed && !isWhatsNewDismissed && (
+      {BRAND.showVendorLinks && user && !isCollapsed && !isWhatsNewDismissed && (
         <div className="relative rounded-lg border border-gray-200 bg-white/80 transition-colors hover:border-gray-300 hover:bg-white dark:border-gray-700/80 dark:bg-gray-800/60 dark:hover:border-gray-600 dark:hover:bg-gray-800">
           <a
             href={releaseNoteUrl}

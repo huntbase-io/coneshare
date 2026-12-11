@@ -10,6 +10,7 @@ import { Label } from '../components/ui/Label';
 import { Skeleton } from '../components/ui/Skeleton';
 import { useBranding } from '../contexts/BrandingProvider';
 import * as api from '../services/api';
+import { BRAND } from '../brand/brand.config';
 
 export function AdminBrandingPage() {
   const { t, i18n } = useTranslation();
@@ -364,7 +365,7 @@ export function AdminBrandingPage() {
               </div>
 
               {/* Pro White-Label Notice */}
-              <div className="rounded-lg border border-dashed bg-muted/40 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              {BRAND.showVendorLinks && <div className="rounded-lg border border-dashed bg-muted/40 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Lock className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
@@ -393,7 +394,7 @@ export function AdminBrandingPage() {
                     <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   </a>
                 </Button>
-              </div>
+              </div>}
             </div>
 
             {/* Actions */}
@@ -455,7 +456,7 @@ export function AdminBrandingPage() {
                       </div>
                     )}
                     <span className="font-semibold text-foreground text-sm">
-                      {brandName || 'Coneshare'}
+                      {brandName || BRAND.name}
                     </span>
                   </div>
                 </div>
@@ -481,7 +482,7 @@ export function AdminBrandingPage() {
                       {t('auth.signIn')}
                     </h4>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {t('auth.welcomeBack', { brandName: brandName || 'Coneshare' })}
+                      {t('auth.welcomeBack', { brandName: brandName || BRAND.name })}
                     </p>
                   </div>
                 </div>

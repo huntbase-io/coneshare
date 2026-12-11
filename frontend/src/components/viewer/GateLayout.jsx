@@ -16,7 +16,7 @@ export function GateLayout({
   const { t } = useTranslation();
   const { brandName, brandLogoUrl, brandWebsiteUrl, termsUrl, privacyPolicyUrl } = useBranding();
 
-  const displayBrandName = brandName || 'Coneshare';
+  const displayBrandName = brandName || BRAND.name;
   const rawLogoUrl = publicMeta?.resolved_brand_logo_url || brandLogoUrl;
   const resolvedLogoUrl = rawLogoUrl && isSafeUrl(rawLogoUrl) ? rawLogoUrl : null;
 
@@ -140,7 +140,7 @@ export function GateLayout({
                 {t('auth.privacy')}
               </a>
             </div>
-            {BRAND.showViewerPoweredBy && <div className="flex items-center justify-center gap-1.5 text-[11px] text-gray-400 dark:text-zinc-500">
+            {BRAND.showVendorLinks && <div className="flex items-center justify-center gap-1.5 text-[11px] text-gray-400 dark:text-zinc-500">
               <span>
                 {t('viewer.poweredBy')}{' '}
                 <a

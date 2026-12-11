@@ -162,7 +162,7 @@ export function ShareLinkViewerPage() {
   const { brandName, brandLogoUrl, brandWebsiteUrl } = useBranding();
 
   const [showPreviewBanner, setShowPreviewBanner] = useState(true);
-  const [isPoweredByDismissed, setIsPoweredByDismissed] = useState(!BRAND.showViewerPoweredBy);
+  const [isPoweredByDismissed, setIsPoweredByDismissed] = useState(!BRAND.showVendorLinks);
   const [viewData, setViewData] = useState(null);
   const [publicMeta, setPublicMeta] = useState(null);
   const [isLoading, setIsLoading] = useState(true);

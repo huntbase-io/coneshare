@@ -280,7 +280,7 @@ export function DataroomViewer({ data, slug, viewId, publicMeta }) {
   const [rootItems, setRootItems] = useState([]);
   const [isRootLoading, setIsRootLoading] = useState(false);
   const [isDownloadingAll, setIsDownloadingAll] = useState(false);
-  const [isPoweredByDismissed, setIsPoweredByDismissed] = useState(!BRAND.showViewerPoweredBy);
+  const [isPoweredByDismissed, setIsPoweredByDismissed] = useState(!BRAND.showVendorLinks);
   const [qnaContext, setQnaContext] = useState(null);
   const [currentScopeQnaThreadCount, setCurrentScopeQnaThreadCount] = useState(0);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {

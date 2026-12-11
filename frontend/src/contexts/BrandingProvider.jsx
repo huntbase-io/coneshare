@@ -9,7 +9,7 @@ export function BrandingProvider({ children }) {
   const [branding, setBranding] = useState({
     brandName: BRAND.name,
     brandLogoUrl: BRAND.logoUrl,
-    brandWebsiteUrl: "",
+    brandWebsiteUrl: BRAND.websiteUrl || "",
     termsUrl: BRAND.termsUrl,
     privacyPolicyUrl: BRAND.privacyPolicyUrl,
   });
@@ -25,7 +25,7 @@ export function BrandingProvider({ children }) {
       setBranding({
         brandName: data?.brand_name || BRAND.name,
         brandLogoUrl: data?.brand_logo_url || BRAND.logoUrl,
-        brandWebsiteUrl: (websiteUrl && isSafeUrl(websiteUrl)) ? websiteUrl : "",
+        brandWebsiteUrl: (websiteUrl && isSafeUrl(websiteUrl)) ? websiteUrl : (BRAND.websiteUrl || ""),
         termsUrl: (terms && isSafeUrl(terms)) ? terms : BRAND.termsUrl,
         privacyPolicyUrl: (privacy && isSafeUrl(privacy)) ? privacy : BRAND.privacyPolicyUrl,
       });
@@ -66,7 +66,7 @@ export function useBranding() {
     return {
       brandName: BRAND.name,
       brandLogoUrl: BRAND.logoUrl,
-      brandWebsiteUrl: "",
+      brandWebsiteUrl: BRAND.websiteUrl || "",
       termsUrl: BRAND.termsUrl,
       privacyPolicyUrl: BRAND.privacyPolicyUrl,
       isLoading: false,

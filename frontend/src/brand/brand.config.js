@@ -10,11 +10,14 @@ export const BRAND = {
   name: 'Huntbase',
   logoUrl: '/brand/huntbase-mark-ink.svg',
   faviconUrl: '/brand/favicon.svg',
+  websiteUrl: 'https://www.huntbase.io',
   termsUrl: 'https://www.huntbase.io/legal/terms',
   privacyPolicyUrl: 'https://www.huntbase.io/legal/privacy',
-  // Upstream shows a "Powered by Coneshare" pill on viewer pages. The MIT
-  // licence does not require it; the console sign-in page keeps the credit.
-  showViewerPoweredBy: false,
+  // Upstream shows "Powered by Coneshare" credits (viewer pill, access gate,
+  // sign-in), a Pro upsell for removing them, the vendor's What's new card and
+  // links to coneshare.com. The MIT licence does not require any of these; the
+  // LICENSE file and source headers are kept. true restores upstream.
+  showVendorLinks: false,
   // Shown under the room name in the default data room hero.
   welcomeText: 'Welcome to Huntbase. Everything in this room is confidential.',
   // Client-side watermark overlay colour (server-side: WATERMARK_COLOR env).
