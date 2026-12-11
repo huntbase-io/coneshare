@@ -37,6 +37,8 @@ const en = {
     invitedYouTo: 'invited you to',
     watermarkNotice: 'Your email is shown as a watermark and every view is logged.',
     scannerProtectedTitle: 'Confirm you are a person',
+    scannerProtectedDesc: 'Some email security tools open links before you do. Select Continue to open the room.',
+    verifyingAccessAs: 'You are opening this as',
     dataroom: 'Data room',
     identifyToView: 'Verify your email to view',
     confidentialityAgreement: 'Confidentiality and non-disclosure agreement',
