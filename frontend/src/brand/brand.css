@@ -176,5 +176,17 @@ body {
   font-family: Geist, sans-serif;
 }
 [data-testid='dataroom-default-hero'] svg {
-  color: var(--primary-600) !important;
+  color: var(--viewer-accent, var(--primary-600)) !important;
+}
+
+/* The room accent colour (room Brand customisation, Violet by default) drives
+   the viewer's primary buttons and focus ring, not only header text. */
+[data-viewer-theme] button.bg-gray-950 {
+  background-color: var(--viewer-accent) !important;
+}
+[data-viewer-theme] button.bg-gray-950:hover {
+  background-color: color-mix(in srgb, var(--viewer-accent) 86%, var(--ink)) !important;
+}
+[data-viewer-theme] :focus-visible {
+  outline-color: var(--viewer-accent);
 }

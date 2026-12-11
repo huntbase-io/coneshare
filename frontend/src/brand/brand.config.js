@@ -25,6 +25,9 @@ export const BRAND = {
   // When set, the viewer and access-gate headers become one Ink band carrying
   // this lockup (styled in brand.css). Set to null for upstream headers.
   bandLogoUrl: '/brand/huntbase-lockup-white.svg',
+  // Data room viewer colours used until a room sets its own (Settings >
+  // Brand customisation). The room accent colours buttons and highlights.
+  viewerTheme: { primary: '#14112b', secondary: '#4a4560', accent: '#7f34fa' },
 };
 
 // Ink-based neutral scale. 50, 200, 300, 500, 600 and 900 are brand tokens

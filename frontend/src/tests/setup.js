@@ -28,6 +28,7 @@ vi.mock('../brand/brand.config', async (importOriginal) => {
       privacyPolicyUrl: 'https://www.coneshare.com/privacy-policy',
       websiteUrl: '',
       showVendorLinks: true,
+      viewerTheme: undefined,
       bandLogoUrl: null,
       watermarkColor: '#000000',
       welcomeText: undefined,

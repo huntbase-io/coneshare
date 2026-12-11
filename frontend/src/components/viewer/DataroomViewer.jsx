@@ -915,9 +915,9 @@ export function DataroomViewer({ data, slug, viewId, publicMeta }) {
   };
 
   const themeStyle = {
-    '--viewer-primary': scopeData.brand_primary_color || '#111827',
-    '--viewer-secondary': scopeData.brand_secondary_color || '#4b5563',
-    '--viewer-accent': scopeData.brand_accent_color || '#1f2937',
+    '--viewer-primary': scopeData.brand_primary_color || BRAND.viewerTheme?.primary || '#111827',
+    '--viewer-secondary': scopeData.brand_secondary_color || BRAND.viewerTheme?.secondary || '#4b5563',
+    '--viewer-accent': scopeData.brand_accent_color || BRAND.viewerTheme?.accent || '#1f2937',
   };
 
   const isDocActive = showDocumentViewer;
@@ -1059,6 +1059,7 @@ export function DataroomViewer({ data, slug, viewId, publicMeta }) {
     <div
       className={`relative flex h-screen w-screen flex-col bg-gray-50 transition-[padding] duration-200 ${isQnaEnabled && qnaContext ? 'lg:pr-[34rem] xl:pr-[38rem]' : ''}`}
       style={themeStyle}
+      data-viewer-theme=""
     >
       <DocumentViewerHeader
         documentName={scopeData.name}
